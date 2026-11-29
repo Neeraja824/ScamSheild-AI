@@ -39,7 +39,11 @@ the normalized output and validation report here.
 - The source file has 1,580 rows in total. The prepared export includes only the
   262 `en` and 125 `te_en` rows relevant to this phase; other source languages
   are counted as out of scope.
-- `safe` maps to `legitimate` and `scam` remains `scam`. It does not provide an
+- The current preparation script maps `safe` to `legitimate` and preserves
+  `scam` as `scam`. This records existing pipeline behavior; `safe` alone does
+  not prove a message was expected or non-promotional. Review
+  [ANNOTATION_GUIDELINES.md](./ANNOTATION_GUIDELINES.md) before using these
+  synthetic labels for a three-class task. The source does not provide an
   ordinary promotional-spam label.
 - In the source file, 1,350 rows are marked `unreviewed`. For the included rows,
   235/262 English and 106/125 Telugu-English rows are `unreviewed`; the card says
@@ -66,18 +70,25 @@ the normalized output and validation report here.
 - `split_group`: optional non-identifying group key; blank if the source has no
   group metadata.
 
-The source mappings are explicit: UCI `ham` → `legitimate`, UCI `spam` remains
-`spam`; HF `safe` → `legitimate`, HF `scam` remains `scam`. Ordinary promotional
-spam is not silently relabeled as fraud.
+The current source mappings are explicit: UCI `ham` → `legitimate`, UCI `spam`
+remains `spam`; HF `safe` → `legitimate`, HF `scam` remains `scam`. These are
+pipeline mappings, not proof that source `safe` means expected, non-promotional
+communication. Do not infer `legitimate` from an ambiguous source label. See
+[ANNOTATION_GUIDELINES.md](./ANNOTATION_GUIDELINES.md) for annotation policy
+and source-label compatibility.
 
 ## Annotation guide
 
-- **`legitimate`**: ordinary communication that is not spam or a deceptive
-  attempt to defraud.
-- **`spam`**: unsolicited promotional or bulk messaging. It may be unwanted
-  without being fraudulent.
+- **`legitimate`**: expected, genuine communication with no deceptive or
+  unwanted promotional intent.
+- **`spam`**: unsolicited or unwanted bulk promotional messaging. It may be
+  unwanted without being fraudulent.
 - **`scam`**: deceptive messaging that attempts to obtain money, credentials,
   OTPs, personal information, or otherwise defraud the recipient.
+
+A link, offer, payment request, or urgent wording alone does not establish a
+scam label. See [ANNOTATION_GUIDELINES.md](./ANNOTATION_GUIDELINES.md) for
+examples, needs-review rules, source mappings, and the full review workflow.
 
 Use the language value that describes the text as collected:
 
