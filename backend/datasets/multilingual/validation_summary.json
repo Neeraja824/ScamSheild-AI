@@ -2,11 +2,22 @@
   "schema": [
     "message",
     "label",
+    "source_label",
+    "source_original_label",
+    "source_audit_action",
+    "source_scam_type",
+    "source_generator",
+    "source_topic",
     "language",
+    "source_language",
+    "script_mode",
     "source",
+    "source_record_id",
     "is_synthetic",
+    "source_group_id",
     "split_group",
-    "review_status"
+    "review_status",
+    "split"
   ],
   "source_records_read": 6740,
   "candidate_records": 5547,
@@ -18,29 +29,42 @@
     "mr_en": 127,
     "ta_en": 125
   },
-  "total_records": 5547,
-  "records_by_language": {
-    "english": 5422,
-    "te_en": 125
-  },
-  "records_by_label": {
-    "legitimate": 4717,
-    "scam": 188,
-    "spam": 642
-  },
-  "records_by_source": {
-    "https://archive.ics.uci.edu/dataset/228/sms+spam+collection": 5160,
-    "https://huggingface.co/datasets/bhavya2910/indian-scam-sms-synthetic-audited": 387
-  },
-  "records_by_review_status": {
-    "flip": 7,
-    "keep": 39,
-    "source_labeled": 5160,
+  "total_records": 4396,
+  "records_excluded_from_training": 1151,
+  "exclusion_reason_counts": {
+    "ambiguous_synthetic_safe_label": 199,
+    "missing_review_status": 387,
+    "privacy_warning_possible_account_number": 464,
+    "privacy_warning_possible_email_or_payment_id": 21,
+    "privacy_warning_possible_name_in_context": 195,
+    "privacy_warning_possible_otp_or_verification_code": 37,
+    "privacy_warning_possible_phone_number": 451,
+    "privacy_warning_possible_url_or_domain": 438,
     "unreviewed": 341
   },
+  "records_by_language": {
+    "english": 4396
+  },
+  "records_by_label": {
+    "legitimate": 4223,
+    "spam": 173
+  },
+  "records_by_source": {
+    "https://archive.ics.uci.edu/dataset/228/sms+spam+collection": 4396
+  },
+  "records_by_review_status": {
+    "source_labeled": 4396
+  },
+  "records_by_split": {
+    "test": 446,
+    "train": 3510,
+    "validation": 440
+  },
+  "split_group_count": 4396,
+  "records_using_source_record_id_group_fallback": 4396,
   "real_vs_synthetic_records": {
-    "non_synthetic": 5160,
-    "synthetic": 387
+    "non_synthetic": 4396,
+    "synthetic": 0
   },
   "synthetic_source_audit_actions_by_language": {
     "en:flip": 7,
@@ -50,15 +74,14 @@
     "te_en:unreviewed": 106
   },
   "duplicate_records_removed": 0,
-  "invalid_records_excluded": 0,
-  "validation_issue_counts": {},
+  "exact_duplicate_groups": 0,
+  "exact_duplicate_records_preserved": 0,
+  "invalid_records_excluded": 1151,
+  "near_duplicate_detection": "Exact normalized text and supplied group identifiers only; near-duplicate detection is incomplete.",
   "manual_blank_template_rows_skipped": 3,
-  "manual_pending_review_records_excluded": 0,
-  "manual_invalid_records_excluded": 0,
-  "manual_validation_issue_counts": {},
   "telugu_script_records": 0,
   "romanized_telugu_records": 0,
-  "roman_script_telugu_english_mixed_records": 125,
+  "roman_script_telugu_english_mixed_records": 0,
   "synthetic_records_are_real_world_evaluation_data": false,
   "real_world_evaluation_records_created": 0,
   "synthetic_source_revision": "6854beba23dc02635e035e2160c35ad76fca430f",

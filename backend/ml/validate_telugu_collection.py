@@ -88,6 +88,11 @@ def _privacy_warnings(message: str) -> set[str]:
     return warnings
 
 
+def privacy_warning_codes(message: str) -> frozenset[str]:
+    """Return heuristic privacy warning codes without exposing matched text."""
+    return frozenset(_privacy_warnings(message))
+
+
 def _record_result(
     row: Mapping[object, object],
     row_number: int,

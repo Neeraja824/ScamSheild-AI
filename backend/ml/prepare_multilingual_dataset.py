@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import re
 import tempfile
 import urllib.error
 import urllib.request
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Iterable, Mapping
+
+from ml.validate_telugu_collection import privacy_warning_codes
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 UCI_DATASET_PATH = BACKEND_DIR / "datasets" / "sms_spam_collection.csv"
@@ -38,6 +41,26 @@ MAX_SOURCE_BYTES = 10 * 1024 * 1024
 SCHEMA = (
     "message",
     "label",
+    "source_label",
+    "source_original_label",
+    "source_audit_action",
+    "source_scam_type",
+    "source_generator",
+    "source_topic",
+    "language",
+    "source_language",
+    "script_mode",
+    "source",
+    "source_record_id",
+    "is_synthetic",
+    "source_group_id",
+    "split_group",
+    "review_status",
+    "split",
+)
+MANUAL_TEMPLATE_SCHEMA = (
+    "message",
+    "label",
     "language",
     "source",
     "is_synthetic",
@@ -51,20 +74,29 @@ VALID_LANGUAGES = {
     "romanized_te",
     "te_en",
 }
-VALID_REVIEW_STATUSES = {
-    "source_labeled",
-    "reviewed",
-    "needs_review",
-    "keep",
-    "flip",
-    "unreviewed",
-}
+TRAINABLE_REVIEW_STATUSES = {"source_labeled", "reviewed"}
 UCI_LABEL_MAP = {"ham": "legitimate", "spam": "spam"}
-SYNTHETIC_LABEL_MAP = {"safe": "legitimate", "scam": "scam"}
 SYNTHETIC_LANGUAGE_MAP = {
     "en": "english",
     "te_en": "te_en",
 }
+SUPPORTED_SYNTHETIC_SCAM_TYPES = {
+    "courier_customs",
+    "electricity_bill",
+    "fake_bank_otp",
+    "fake_kyc",
+    "job_offer",
+    "loan_offer",
+    "lottery",
+}
+SOURCE_GROUP_FIELDS = (
+    "split_group",
+    "lineage_id",
+    "conversation_id",
+    "campaign_id",
+    "thread_id",
+    "group_id",
+)
 KNOWN_SYNTHETIC_LANGUAGES = {
     "en",
     "hi",
@@ -107,35 +139,135 @@ def _language_mismatch(message: str, language: str) -> str | None:
     return None
 
 
+def _script_mode(message: str) -> str:
+    has_telugu = contains_telugu_script(message)
+    has_latin = _contains_latin_letter(message)
+    if has_telugu and has_latin:
+        return "mixed_script"
+    if has_telugu:
+        return "telugu_script"
+    if has_latin:
+        return "latin_script"
+    return "other"
+
+
+def _source_group_id(row: Mapping[str, str]) -> str:
+    for field in SOURCE_GROUP_FIELDS:
+        value = row.get(field, "").strip()
+        if value:
+            return value
+    return ""
+
+
+def _stable_hash(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
 def validate_and_deduplicate(
     records: Iterable[Mapping[str, object]],
 ) -> tuple[list[dict[str, object]], dict[str, object]]:
-    """Validate canonical records, normalize spacing, and remove exact duplicates."""
-    accepted: list[dict[str, object]] = []
-    seen_messages: dict[str, dict[str, object]] = {}
-    invalid_rows = 0
-    duplicate_rows = 0
-    issue_counts: Counter[str] = Counter()
+    """Validate, exclude unsafe rows, preserve duplicates, and assign group splits."""
+    candidates: list[dict[str, object]] = []
+    excluded_indexes: set[int] = set()
+    exclusion_reason_counts: Counter[str] = Counter()
+    candidate_rows = list(records)
+    source_ids: dict[tuple[str, str], list[int]] = defaultdict(list)
+    source_message_labels: dict[str, set[str]] = defaultdict(set)
+    for index, record in enumerate(candidate_rows):
+        source_value = record.get("source", "")
+        source_record_id_value = record.get("source_record_id", "")
+        message_value = record.get("message", "")
+        label_value = record.get("label", "")
+        source = source_value.strip() if isinstance(source_value, str) else ""
+        source_record_id = (
+            source_record_id_value.strip()
+            if isinstance(source_record_id_value, str)
+            else ""
+        )
+        message = normalize_whitespace(
+            message_value if isinstance(message_value, str) else ""
+        )
+        label = label_value.strip().lower() if isinstance(label_value, str) else ""
+        if source and source_record_id:
+            source_ids[(source, source_record_id)].append(index)
+        if message:
+            source_message_labels[message].add(label)
+    conflicting_source_ids = {
+        key for key, indexes in source_ids.items() if len(indexes) > 1
+    }
+    conflicting_messages = {
+        message
+        for message, labels in source_message_labels.items()
+        if len(labels) > 1
+    }
 
-    for record in records:
+    for record in candidate_rows:
         message_value = record.get("message")
         message = normalize_whitespace(message_value if isinstance(message_value, str) else "")
         label_value = record.get("label")
         label = label_value.strip().lower() if isinstance(label_value, str) else ""
+        source_label_value = record.get("source_label")
+        source_label = (
+            source_label_value.strip()
+            if isinstance(source_label_value, str)
+            else ""
+        )
+        source_original_label_value = record.get("source_original_label", "")
+        source_original_label = (
+            source_original_label_value.strip()
+            if isinstance(source_original_label_value, str)
+            else ""
+        )
+        source_audit_action_value = record.get("source_audit_action", "")
+        source_audit_action = (
+            source_audit_action_value.strip().lower()
+            if isinstance(source_audit_action_value, str)
+            else ""
+        )
+        source_scam_type_value = record.get("source_scam_type", "")
+        source_scam_type = (
+            source_scam_type_value.strip()
+            if isinstance(source_scam_type_value, str)
+            else ""
+        )
+        source_generator_value = record.get("source_generator", "")
+        source_generator = (
+            source_generator_value.strip()
+            if isinstance(source_generator_value, str)
+            else ""
+        )
+        source_topic_value = record.get("source_topic", "")
+        source_topic = (
+            source_topic_value.strip()
+            if isinstance(source_topic_value, str)
+            else ""
+        )
         language_value = record.get("language")
         language = language_value.strip() if isinstance(language_value, str) else ""
+        source_language_value = record.get("source_language", "")
+        source_language = (
+            source_language_value.strip()
+            if isinstance(source_language_value, str)
+            else ""
+        )
         source_value = record.get("source")
         source = source_value.strip() if isinstance(source_value, str) else ""
+        source_record_id_value = record.get("source_record_id")
+        source_record_id = (
+            source_record_id_value.strip()
+            if isinstance(source_record_id_value, str)
+            else ""
+        )
         review_status_value = record.get("review_status")
         review_status = (
             review_status_value.strip().lower()
             if isinstance(review_status_value, str)
             else ""
         )
-        split_group_value = record.get("split_group", "")
-        split_group = (
-            split_group_value.strip()
-            if isinstance(split_group_value, str)
+        source_group_id_value = record.get("source_group_id", "")
+        source_group_id = (
+            source_group_id_value.strip()
+            if isinstance(source_group_id_value, str)
             else ""
         )
         synthetic_value = record.get("is_synthetic")
@@ -149,56 +281,187 @@ def validate_and_deduplicate(
         else:
             is_synthetic = None
 
-        issues: list[str] = []
+        reasons: set[str] = set()
+        explicit_exclusion = record.get("exclusion_reason")
+        if isinstance(explicit_exclusion, str) and explicit_exclusion:
+            reasons.add(explicit_exclusion)
         if not message:
-            issues.append("missing_message")
-        if label not in VALID_LABELS:
-            issues.append("invalid_label")
+            reasons.add("missing_message")
+        if label not in VALID_LABELS and not (
+            not label and explicit_exclusion
+        ):
+            reasons.add("missing_label" if not label else "invalid_label")
         if language not in VALID_LANGUAGES:
-            issues.append("invalid_language")
-        if review_status not in VALID_REVIEW_STATUSES:
-            issues.append("invalid_review_status")
+            reasons.add("invalid_language")
+        if not review_status:
+            reasons.add("missing_review_status")
+        elif review_status == "needs_review":
+            reasons.add("needs_review")
+        elif review_status == "unreviewed":
+            reasons.add("unreviewed")
+        elif review_status not in TRAINABLE_REVIEW_STATUSES:
+            reasons.add("invalid_review_status")
+        if source_audit_action == "unreviewed":
+            reasons.add("unreviewed")
         if not source:
-            issues.append("missing_source")
+            reasons.add("missing_source")
+        if not source_record_id:
+            reasons.add("missing_source_record_id")
+        elif (source, source_record_id) in conflicting_source_ids:
+            reasons.add("conflicting_source_record_id")
+        if not source_label:
+            reasons.add("missing_source_label")
+        if message and message in conflicting_messages:
+            reasons.add("conflicting_duplicate_labels")
         if is_synthetic is None:
-            issues.append("invalid_is_synthetic")
+            reasons.add("invalid_is_synthetic")
+        if source == UCI_SOURCE and is_synthetic is True and review_status:
+            reasons.add("source_status_mismatch")
+        if source == UCI_SOURCE and review_status != "source_labeled":
+            reasons.add("source_status_mismatch")
+        if source == SYNTHETIC_SOURCE and is_synthetic is not True:
+            reasons.add("source_status_mismatch")
+        if source == SYNTHETIC_SOURCE and review_status not in {
+            "",
+            "reviewed",
+            "needs_review",
+            "unreviewed",
+        }:
+            reasons.add("source_status_mismatch")
+        if source not in {UCI_SOURCE, SYNTHETIC_SOURCE} and review_status not in {
+            "reviewed",
+            "needs_review",
+            "unreviewed",
+            "",
+        }:
+            reasons.add("source_status_mismatch")
         if message and language in VALID_LANGUAGES:
             mismatch = _language_mismatch(message, language)
             if mismatch:
-                issues.append("language_mismatch")
+                reasons.add("language_mismatch")
+        privacy_codes = privacy_warning_codes(message) if message else frozenset()
+        reasons.update(f"privacy_warning_{code}" for code in privacy_codes)
 
-        if issues:
-            invalid_rows += 1
-            issue_counts.update(issues)
+        if reasons:
+            excluded_indexes.add(len(candidates))
+            exclusion_reason_counts.update(reasons)
+            candidates.append({})
             continue
 
-        normalized_record: dict[str, object] = {
+        candidates.append({
             "message": message,
             "label": label,
+            "source_label": source_label,
+            "source_original_label": source_original_label,
+            "source_audit_action": source_audit_action,
+            "source_scam_type": source_scam_type,
+            "source_generator": source_generator,
+            "source_topic": source_topic,
             "language": language,
+            "source_language": source_language or language,
+            "script_mode": _script_mode(message),
             "source": source,
+            "source_record_id": source_record_id,
             "is_synthetic": is_synthetic,
-            "split_group": split_group,
+            "source_group_id": source_group_id,
             "review_status": review_status,
-        }
-        existing = seen_messages.get(message)
-        if existing is not None:
-            duplicate_rows += 1
-            if any(
-                existing[field] != normalized_record[field]
-                for field in ("label", "language", "is_synthetic", "review_status")
-            ):
-                invalid_rows += 1
-                issue_counts["conflicting_duplicate"] += 1
+        })
+
+    exact_messages: dict[str, list[int]] = defaultdict(list)
+    for index, record in enumerate(candidates):
+        if index in excluded_indexes:
             continue
+        exact_messages[str(record["message"])].append(index)
 
-        seen_messages[message] = normalized_record
-        accepted.append(normalized_record)
+    accepted_indexes = [
+        index for index in range(len(candidates)) if index not in excluded_indexes
+    ]
+    parent = {index: index for index in accepted_indexes}
 
+    def find(index: int) -> int:
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    def union(first: int, second: int) -> None:
+        first_root = find(first)
+        second_root = find(second)
+        if first_root != second_root:
+            parent[second_root] = first_root
+
+    by_lineage: dict[str, list[int]] = defaultdict(list)
+    by_message: dict[str, list[int]] = defaultdict(list)
+    for index in accepted_indexes:
+        record = candidates[index]
+        source_group_id = str(record["source_group_id"])
+        if source_group_id:
+            by_lineage[source_group_id].append(index)
+        by_message[str(record["message"])].append(index)
+
+    for indexes in (*by_lineage.values(), *by_message.values()):
+        for index in indexes[1:]:
+            union(indexes[0], index)
+
+    groups: dict[int, list[int]] = defaultdict(list)
+    for index in accepted_indexes:
+        groups[find(index)].append(index)
+
+    split_names = ("train", "validation", "test")
+    accepted: list[dict[str, object]] = []
+    split_counts: Counter[str] = Counter()
+    for indexes in groups.values():
+        identity_tokens: set[str] = set()
+        for index in indexes:
+            record = candidates[index]
+            source_group_id = str(record["source_group_id"])
+            if source_group_id:
+                identity_tokens.add(f"lineage:{source_group_id}")
+            message = str(record["message"])
+            if len(by_message[message]) > 1:
+                identity_tokens.add(f"exact:{_stable_hash(message)}")
+        if not identity_tokens:
+            identity_tokens.update(
+                f"record:{candidates[index]['source']}:{candidates[index]['source_record_id']}"
+                for index in indexes
+            )
+        group_identity = "|".join(sorted(identity_tokens))
+        split_group = f"group-{_stable_hash(group_identity)[:16]}"
+        bucket = int(_stable_hash(split_group)[:8], 16) % 10
+        split = "train" if bucket < 8 else split_names[bucket - 7]
+        for index in indexes:
+            record = dict(candidates[index])
+            record["split_group"] = split_group
+            record["split"] = split
+            accepted.append(record)
+            split_counts[split] += 1
+
+    records_without_supplied_group_id = sum(
+        not str(candidates[index]["source_group_id"])
+        for index in accepted_indexes
+    )
     return accepted, {
-        "invalid_records_excluded": invalid_rows,
-        "duplicate_records_removed": duplicate_rows,
-        "validation_issue_counts": dict(sorted(issue_counts.items())),
+        "invalid_records_excluded": len(excluded_indexes),
+        "records_excluded_from_training": len(excluded_indexes),
+        "exclusion_reason_counts": dict(sorted(exclusion_reason_counts.items())),
+        "duplicate_records_removed": 0,
+        "exact_duplicate_groups": sum(
+            len(indexes) > 1 for indexes in exact_messages.values()
+        ),
+        "exact_duplicate_records_preserved": sum(
+            sum(index not in excluded_indexes for index in indexes)
+            for indexes in exact_messages.values()
+            if len(indexes) > 1
+        ),
+        "split_group_count": len(groups),
+        "split_counts": dict(sorted(split_counts.items())),
+        "records_using_source_record_id_group_fallback": (
+            records_without_supplied_group_id
+        ),
+        "near_duplicate_detection": (
+            "Exact normalized text and supplied group identifiers only; "
+            "near-duplicate detection is incomplete."
+        ),
     }
 
 
@@ -271,15 +534,29 @@ def _validate_synthetic_source_file(path: Path) -> None:
             raise ValueError("Synthetic dataset contains no records.")
 
 
-def _canonicalize_uci_row(row: Mapping[str, str]) -> dict[str, object]:
-    raw_label = row.get("label", "").strip().lower()
+def _canonicalize_uci_row(
+    row: Mapping[str, str],
+    source_row_number: int,
+) -> dict[str, object]:
+    source_label = row.get("label", "")
+    raw_label = source_label.strip().lower()
+    message = row.get("message", "")
     return {
-        "message": row.get("message", ""),
+        "message": message,
         "label": UCI_LABEL_MAP.get(raw_label, raw_label),
+        "source_label": source_label,
+        "source_original_label": "",
+        "source_audit_action": "",
+        "source_scam_type": "",
+        "source_generator": "",
+        "source_topic": "",
         "language": "english",
+        "source_language": "english",
+        "script_mode": _script_mode(message),
         "source": UCI_SOURCE,
+        "source_record_id": f"uci-row-{source_row_number}",
         "is_synthetic": False,
-        "split_group": "",
+        "source_group_id": _source_group_id(row),
         "review_status": "source_labeled",
     }
 
@@ -289,15 +566,40 @@ def _canonicalize_synthetic_row(row: Mapping[str, str]) -> dict[str, object] | N
     if raw_language in KNOWN_SYNTHETIC_LANGUAGES and raw_language not in SYNTHETIC_LANGUAGE_MAP:
         return None
 
-    raw_label = row.get("label", "").strip().lower()
+    source_label = row.get("label", "")
+    raw_label = source_label.strip().lower()
+    scam_type = row.get("scam_type", "").strip().lower()
+    exclusion_reason = ""
+    if raw_label == "safe":
+        label = ""
+        exclusion_reason = "ambiguous_synthetic_safe_label"
+    elif raw_label == "scam":
+        label = "scam"
+        if scam_type not in SUPPORTED_SYNTHETIC_SCAM_TYPES:
+            label = ""
+            exclusion_reason = "ambiguous_synthetic_scam_definition"
+    else:
+        label = raw_label
+
+    message = row.get("text", "")
     return {
-        "message": row.get("text", ""),
-        "label": SYNTHETIC_LABEL_MAP.get(raw_label, raw_label),
+        "message": message,
+        "label": label,
+        "source_label": source_label,
+        "source_original_label": row.get("original_label", ""),
+        "source_audit_action": row.get("audit_action", "").strip().lower(),
+        "source_scam_type": row.get("scam_type", ""),
+        "source_generator": row.get("generator", ""),
+        "source_topic": row.get("topic", ""),
         "language": SYNTHETIC_LANGUAGE_MAP.get(raw_language, raw_language),
+        "source_language": row.get("language", ""),
+        "script_mode": _script_mode(message),
         "source": SYNTHETIC_SOURCE,
+        "source_record_id": row.get("row_id", ""),
         "is_synthetic": True,
-        "split_group": "",
-        "review_status": row.get("audit_action", "").strip().lower(),
+        "source_group_id": _source_group_id(row),
+        "review_status": row.get("review_status", "").strip().lower(),
+        "exclusion_reason": exclusion_reason,
     }
 
 
@@ -309,7 +611,11 @@ def _counts(records: Iterable[Mapping[str, object]], field: str) -> dict[str, in
     )
 
 
-def _write_csv(path: Path, records: list[Mapping[str, object]]) -> None:
+def _write_csv(
+    path: Path,
+    records: list[Mapping[str, object]],
+    schema: tuple[str, ...] = SCHEMA,
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary_path: Path | None = None
     try:
@@ -322,7 +628,7 @@ def _write_csv(path: Path, records: list[Mapping[str, object]]) -> None:
             delete=False,
         ) as temporary_file:
             temporary_path = Path(temporary_file.name)
-            writer = csv.DictWriter(temporary_file, fieldnames=SCHEMA)
+            writer = csv.DictWriter(temporary_file, fieldnames=schema)
             writer.writeheader()
             for record in records:
                 output_record = dict(record)
@@ -372,63 +678,54 @@ def _create_manual_template(path: Path) -> None:
         }
         for language in ("te", "romanized_te", "te_en")
     ]
-    _write_csv(path, placeholders)
+    _write_csv(path, placeholders, MANUAL_TEMPLATE_SCHEMA)
 
 
 def _read_manual_records(
     path: Path,
 ) -> tuple[list[dict[str, object]], dict[str, object]]:
     _create_manual_template(path)
-    rows = _read_csv(path, required_fields=set(SCHEMA))
+    rows = _read_csv(path, required_fields=set(MANUAL_TEMPLATE_SCHEMA))
     records: list[dict[str, object]] = []
     blank_rows_skipped = 0
-    pending_review_rows = 0
-    invalid_rows = 0
-    issue_counts: Counter[str] = Counter()
 
-    for row in rows:
+    for row_number, row in enumerate(rows, start=2):
         message = normalize_whitespace(row.get("message", ""))
-        label = row.get("label", "").strip()
+        source_label = row.get("label", "")
+        label = source_label.strip().lower()
         source = row.get("source", "").strip()
         review_status = row.get("review_status", "").strip().lower()
 
         if not message and not label and not source:
             blank_rows_skipped += 1
             continue
-        if review_status == "needs_review":
-            pending_review_rows += 1
-            continue
-        if review_status != "reviewed":
-            invalid_rows += 1
-            issue_counts["manual_record_not_reviewed"] += 1
-            continue
-        if not message or not label or not source:
-            invalid_rows += 1
-            issue_counts["manual_missing_required_field"] += 1
-            continue
         is_synthetic = row.get("is_synthetic", "").strip().lower()
-        if is_synthetic not in {"false", "0", "true", "1"}:
-            invalid_rows += 1
-            issue_counts["manual_invalid_synthetic_flag"] += 1
-            continue
+        message = row.get("message", "")
+        source_language = row.get("language", "").strip()
 
         records.append(
             {
-                "message": row.get("message", ""),
+                "message": message,
                 "label": label,
-                "language": row.get("language", "").strip(),
+                "source_label": source_label,
+                "source_original_label": "",
+                "source_audit_action": "",
+                "source_scam_type": "",
+                "source_generator": "",
+                "source_topic": "",
+                "language": source_language,
+                "source_language": source_language,
+                "script_mode": _script_mode(message),
                 "source": source,
+                "source_record_id": f"manual-row-{row_number}",
                 "is_synthetic": is_synthetic,
-                "split_group": row.get("split_group", "").strip(),
+                "source_group_id": row.get("split_group", "").strip(),
                 "review_status": review_status,
             }
         )
 
     return records, {
         "manual_blank_template_rows_skipped": blank_rows_skipped,
-        "manual_pending_review_records_excluded": pending_review_rows,
-        "manual_invalid_records_excluded": invalid_rows,
-        "manual_validation_issue_counts": dict(sorted(issue_counts.items())),
     }
 
 
@@ -462,7 +759,10 @@ def prepare_multilingual_dataset(
         source_path,
         required_fields={"text", "label", "language"},
     )
-    candidates = [_canonicalize_uci_row(row) for row in uci_rows]
+    candidates = [
+        _canonicalize_uci_row(row, source_row_number)
+        for source_row_number, row in enumerate(uci_rows, start=1)
+    ]
     manual_rows, manual_summary = _read_manual_records(template_path)
     candidates.extend(manual_rows)
 
@@ -488,13 +788,6 @@ def prepare_multilingual_dataset(
     ]
     _write_csv(output_path, output_records)
 
-    combined_issue_counts = Counter(validation["validation_issue_counts"])
-    combined_issue_counts.update(manual_summary["manual_validation_issue_counts"])
-    total_invalid_records = (
-        int(validation["invalid_records_excluded"])
-        + int(manual_summary["manual_invalid_records_excluded"])
-    )
-
     summary: dict[str, object] = {
         "schema": list(SCHEMA),
         "source_records_read": len(uci_rows) + len(synthetic_rows),
@@ -504,10 +797,19 @@ def prepare_multilingual_dataset(
             sorted(out_of_scope_counts.items())
         ),
         "total_records": len(valid_records),
+        "records_excluded_from_training": validation[
+            "records_excluded_from_training"
+        ],
+        "exclusion_reason_counts": validation["exclusion_reason_counts"],
         "records_by_language": _counts(valid_records, "language"),
         "records_by_label": _counts(valid_records, "label"),
         "records_by_source": _counts(valid_records, "source"),
         "records_by_review_status": _counts(valid_records, "review_status"),
+        "records_by_split": validation["split_counts"],
+        "split_group_count": validation["split_group_count"],
+        "records_using_source_record_id_group_fallback": validation[
+            "records_using_source_record_id_group_fallback"
+        ],
         "real_vs_synthetic_records": {
             "non_synthetic": sum(not bool(record["is_synthetic"]) for record in valid_records),
             "synthetic": sum(bool(record["is_synthetic"]) for record in valid_records),
@@ -516,8 +818,12 @@ def prepare_multilingual_dataset(
             sorted(synthetic_audit_counts.items())
         ),
         "duplicate_records_removed": validation["duplicate_records_removed"],
-        "invalid_records_excluded": total_invalid_records,
-        "validation_issue_counts": dict(sorted(combined_issue_counts.items())),
+        "exact_duplicate_groups": validation["exact_duplicate_groups"],
+        "exact_duplicate_records_preserved": validation[
+            "exact_duplicate_records_preserved"
+        ],
+        "invalid_records_excluded": validation["invalid_records_excluded"],
+        "near_duplicate_detection": validation["near_duplicate_detection"],
         **manual_summary,
         "telugu_script_records": sum(
             record["language"] == "te" for record in valid_records

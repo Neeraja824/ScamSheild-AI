@@ -90,19 +90,18 @@ separately and preserve source, synthetic status, and review status.
 
 | Source label | Current pipeline behavior | Annotation policy |
 |---|---|---|
-| UCI `ham` | Maps to `legitimate`. | This is a spam/ham label, not a separate scam assessment. Preserve the source and do not treat it as proof that a message is safe from every kind of fraud. |
-| UCI `spam` | Maps to `spam`. | Keep it as spam; do not relabel it as scam without evidence of deception or fraud. |
-| Synthetic source `safe` | Currently maps to `legitimate`. | `safe` alone does not establish that a message was expected or non-promotional. Keep it separate from trusted legitimate examples; exclude it from three-class training unless it is reviewed against these definitions. |
-| Synthetic source `scam` | Currently maps to `scam`. | Preserve the source label and `is_synthetic=true`. It remains synthetic and must not be used as real-world evaluation evidence. |
+| UCI `ham` | Maps to `legitimate` with `review_status=source_labeled`. | The UCI source has no review-status or record-ID field; the pipeline assigns a stable row-number ID. This is a source label, not a separate scam assessment or a claim of manual review. |
+| UCI `spam` | Maps to `spam` with `review_status=source_labeled`. | Keep it as spam; do not relabel it as scam without evidence of deception or fraud. |
+| Synthetic source `safe` | Excluded; never mapped to `legitimate`. | `safe` alone does not establish that a message was expected or non-promotional. Its raw source labels remain unchanged and the exclusion is counted in the validation summary. |
+| Synthetic source `scam` | Kept as `scam` only for `keep`/`flip` audit actions and a recognized, non-ambiguous `scam_type`. | Preserve both source labels, source record ID, scam type, and `is_synthetic=true`. `unreviewed`, missing-status, unknown scam-type, and privacy-warning records are excluded. These records are never real-world evaluation evidence. |
 | BSIS label `0` | Not handled by the current preparation pipeline. | Means “safe until this round”; it can include an early turn in a scam conversation. Do not map it to `legitimate`. Keep it in a separate task or exclude it until a compatible policy is approved. |
 | BSIS label `1` | Not handled by the current preparation pipeline. | Means “scam detectable at this round” in a multi-turn window. Preserve that meaning and synthetic provenance; do not silently treat it as an ordinary standalone-message label. |
 
-The current mappings above describe existing behavior; this document does not
-change the preparation pipeline or any prepared records. When source meaning is
-ambiguous, retain the raw source label in the unchanged source file or a
-separate provenance record; do not force it into the canonical label field.
-Exclude the record from the three-class training export until review. Never
-default an unknown or ambiguous label to `legitimate`.
+The preparation pipeline preserves raw source labels separately from canonical
+labels. When source meaning is ambiguous, do not force it into a canonical
+label; exclude it from the training-ready export with a reason in the
+validation summary. Never default an unknown or ambiguous label to
+`legitimate`.
 
 ## Synthetic label illustrations (not collected data)
 
@@ -151,8 +150,9 @@ review, not a label by themselves.
    the record from training.
 7. **Separate data splits by source and lineage.** Keep messages from the same
    contributor, conversation, campaign, or synthetic lineage in one split.
-   Use non-identifying group IDs. Do not place near-duplicate variants or turns
-   from one conversation across train and test splits.
+   Use non-identifying group IDs. The preparation pipeline groups by supplied
+   group IDs and exact whitespace-normalized duplicates; it does not detect all
+   near-duplicates. Do not claim that exact matching guarantees no leakage.
 8. **Keep evaluation honest.** Maintain a held-out set of consented,
    non-synthetic messages for real-world evaluation. Report synthetic results
    separately and never describe them as real-world accuracy.

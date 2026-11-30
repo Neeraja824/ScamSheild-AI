@@ -2,6 +2,9 @@
 
 **Conclusion: READY WITH CONDITIONS**
 
+> This report captures the Phase 8.13 baseline. Phase 8.14 remediation and
+> verification are recorded in the update at the end of this file.
+
 Genuine Telugu contributions may be collected only in the dedicated
 `telugu_collection_template.csv`, following the consent, anonymization, and
 human-review procedures below. Do not copy its records into the existing
@@ -153,3 +156,31 @@ and local source files.
 - Both real collection templates remain unchanged and contain only their
   original blank placeholders. No model was trained and no external dataset
   was downloaded.
+
+## Phase 8.14 remediation update
+
+The preparation path now excludes missing/invalid labels, unresolved privacy
+warnings, `needs_review`, `unreviewed`, and records without valid source record
+IDs. UCI rows receive stable row-number IDs and the distinct
+`source_labeled` status; a missing source review field is not represented as
+`reviewed`. Synthetic `audit_action` is retained separately and is never
+promoted to `review_status`. Synthetic `safe` is excluded rather than mapped to
+`legitimate`; a synthetic `scam` requires a recognized scam type and an
+explicit reviewed status.
+
+The prepared schema now preserves source labels, record IDs, source language,
+script mode, synthetic status, and source grouping metadata. Exact normalized
+duplicates are preserved and grouped; conflicting labels and source-record-ID
+collisions are excluded. Supplied lineage groups and exact duplicates receive
+one deterministic train/validation/test assignment. Approximate
+near-duplicate detection remains incomplete and is stated in the summary.
+The source `audit_action` is retained separately; the synthetic source has no
+explicit `review_status`, so all 387 in-scope synthetic candidates are
+excluded. This includes 341 `unreviewed` audit actions and 199 `safe` source
+labels; exclusion reasons can overlap. The refreshed export contains 4,396
+UCI `source_labeled` English records, no synthetic/Telugu rows, and no `scam`
+class. Its split counts are 3,510 train, 440 validation, and 446 test records.
+All 4,396 use a per-record fallback group because the UCI source provides no
+lineage group; the summary records this and warns that near-duplicate
+detection is incomplete. Original raw sources and the English trainer/artifacts
+were not changed.
