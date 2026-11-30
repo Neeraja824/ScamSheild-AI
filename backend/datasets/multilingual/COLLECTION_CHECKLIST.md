@@ -164,6 +164,9 @@ The template columns are:
   patterns are warnings for manual review, not automatic edits or deletions.
   Redact the source safely, re-run validation, and do not train on a record
   while a privacy warning remains.
+- Account-number checks are heuristic and may also flag date-shaped
+  eight-digit sequences or long transaction references. Verify these manually;
+  a warning is not proof that a number is personal information.
 - Keep all messages from one contributor together using the same
   non-identifying `split_group`. Also keep conversation turns, campaign
   variants, and linked/near-duplicate messages together. If grouping cannot

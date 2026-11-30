@@ -58,7 +58,7 @@ OTP_CONTEXT_PATTERN = re.compile(
 )
 URL_PATTERN = re.compile(
     r"(?i)\b(?:https?://|www\.)[^\s<>\]]+|"
-    r"\b(?:[a-z0-9-]+\.)+(?:com|org|net|in|co|io|info|biz|xyz|app|site|invalid)\b"
+    r"\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b"
 )
 NAME_CONTEXT_PATTERN = re.compile(
     r"(?i)\b(?:name|dear|mr\.?|mrs\.?|ms\.?|miss|dr\.?)"
