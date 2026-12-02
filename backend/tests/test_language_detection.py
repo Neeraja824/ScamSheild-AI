@@ -538,6 +538,7 @@ def test_mixed_detection_is_repeatable_and_does_not_expose_text() -> None:
         "We walked through the quiet museum yesterday.",
         "The weather looks pleasant today.",
         "The timetable is available today at https://example.com/schedule.",
+        "The garden looks peaceful after rain 2026! https://example.org 🙂",
     ],
 )
 def test_contextual_english_sentences_are_detected(text: str) -> None:
@@ -558,7 +559,6 @@ def test_contextual_english_sentences_are_detected(text: str) -> None:
         "The class today.",
         "The bird is.",
         "you are",
-        "please help me with the college",
         "you are is the college help please",
     ],
 )
@@ -671,3 +671,89 @@ def test_english_detector_results_are_repeatable_and_do_not_expose_text() -> Non
     assert text not in repr(first)
     assert first.explanation_code.value not in text
     assert first.uncertainty_reason is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We read.",
+        "Please pass the salt.",
+        "I can't find my keys.",
+        "I can’t find my keys.",
+        "Children are playing outside.",
+        "It's a beautiful evening.",
+        "The blue bicycle rolled downhill.",
+        "Mira reads a novel every night.",
+        "Please help me with the college.",
+        "The visitors admired a mural.",
+        "A curious violinist performed outdoors.",
+        "Those hikers rested beside a lake.",
+        "The silent chair sings at noon.",
+        "I will be ready by noon.",
+        "We are reading.",
+    ],
+)
+def test_english_detector_recognizes_varied_grammatical_contexts(
+    text: str,
+) -> None:
+    result = detect_english(text)
+
+    assert result.language_code is LanguageCode.ENGLISH
+    assert result.detection_status is DetectionStatus.DETECTED
+    assert result.explanation_code is ExplanationCode.ENGLISH_CONTEXT_DETECTED
+    assert result.script_evidence == ("latin",)
+    assert result.uncertainty_reason is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The bird open is.",
+        "I will the garden walk.",
+        "The bird is open is.",
+        "The student are playing outside.",
+        "Please pass the.",
+    ],
+)
+def test_english_detector_rejects_malformed_or_incomplete_context(
+    text: str,
+) -> None:
+    result = detect_english(text)
+
+    assert result.language_code is LanguageCode.UNKNOWN
+    assert result.detection_status is DetectionStatus.UNKNOWN
+    assert result.explanation_code is ExplanationCode.INSUFFICIENT_ENGLISH_EVIDENCE
+    assert result.uncertainty_reason == "insufficient_english_context"
+
+
+def test_ela_overlap_needs_clear_english_verb_context() -> None:
+    english_name = detect_english("Ela walks to school.")
+    ambiguous_name = detect_english("Ela is ready.")
+
+    assert english_name.language_code is LanguageCode.ENGLISH
+    assert english_name.explanation_code is ExplanationCode.ENGLISH_CONTEXT_DETECTED
+    assert detect_romanized_telugu("Ela walks to school.").language_code is (
+        LanguageCode.UNKNOWN
+    )
+    assert detect_telugu_english_mixed("Ela walks to school.").language_code is (
+        LanguageCode.UNKNOWN
+    )
+    assert ambiguous_name.language_code is LanguageCode.UNKNOWN
+    assert (
+        ambiguous_name.explanation_code
+        is ExplanationCode.AMBIGUOUS_LANGUAGE_EVIDENCE
+    )
+
+
+def test_strong_romanized_telugu_evidence_still_blocks_english() -> None:
+    for text in (
+        "Nenu is ready.",
+        "Nenu and Ela are in class today.",
+        "nenu class ki velthunnanu today",
+    ):
+        result = detect_english(text)
+        assert result.language_code is LanguageCode.UNKNOWN
+        assert result.explanation_code is ExplanationCode.AMBIGUOUS_LANGUAGE_EVIDENCE
+
+    mixed = detect_telugu_english_mixed("nenu class ki velthunnanu today")
+    assert mixed.language_code is LanguageCode.TELUGU_ENGLISH_MIXED

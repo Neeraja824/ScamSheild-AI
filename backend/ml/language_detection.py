@@ -1,8 +1,9 @@
-"""Conservative Telugu script, Romanized Telugu, and mixed-language evidence.
+"""Conservative English, Telugu, Romanized Telugu, and mixed-language evidence.
 
-This module detects Telugu-script letters and a narrow set of Romanized
-Telugu evidence. Its mixed-language detector requires independent evidence
-for Telugu and English; it does not assess message intent or scam-related
+The experimental English helper uses local contextual evidence. Telugu-script
+detection counts script letters, Romanized Telugu uses a narrow reviewed
+vocabulary, and mixed detection requires independent evidence for both
+languages. None of these functions assesses message intent or scam-related
 content.
 """
 
@@ -21,8 +22,14 @@ _URL_PATTERN = re.compile(
     r"(?i)(?:https?://|www\.)[^\s<>]+|"
     r"(?:\b[a-z0-9-]+\.)+[a-z]{2,}(?:/[^\s<>]*)?"
 )
+_ENGLISH_NUMBER_MODIFIER_PATTERN = re.compile(
+    r"(?i)\b(?:at|by|for|from|in|on|until)\s+\d+(?:[.,:/-]\d+)*\b"
+)
 _ROMANIZED_TELUGU_TOKEN_PATTERN = re.compile(r"[a-z]+")
-_ENGLISH_TOKEN_PATTERN = re.compile(r"[^\W\d_]+", re.UNICODE)
+_ENGLISH_TOKEN_PATTERN = re.compile(
+    r"[^\W\d_]+(?:['’][^\W\d_]+)?",
+    re.UNICODE,
+)
 
 # These hand-reviewed, distinct lexical groups are intentionally narrow.
 # Common English words and ambiguous short forms are excluded. Positive
@@ -87,7 +94,7 @@ class LanguageCode(str, Enum):
 
 
 class DetectionStatus(str, Enum):
-    """Whether sufficient Telugu-script evidence was found."""
+    """Whether sufficient evidence was found for a supported code."""
 
     DETECTED = "detected"
     UNKNOWN = "unknown"
@@ -118,7 +125,7 @@ class ExplanationCode(str, Enum):
 
 @dataclass(frozen=True, slots=True)
 class LanguageDetectionResult:
-    """Structured script-evidence result; it is not a language classifier."""
+    """Structured language-evidence result; it is not a full classifier."""
 
     language_code: LanguageCode
     detection_status: DetectionStatus
@@ -130,9 +137,13 @@ class LanguageDetectionResult:
 _ROMANIZED_TELUGU_INDICATORS = frozenset().union(
     *_ROMANIZED_TELUGU_INDICATOR_GROUPS
 )
+_STRONG_ROMANIZED_TELUGU_INDICATORS = (
+    _ROMANIZED_TELUGU_INDICATORS - frozenset({"ela"})
+)
 _ENGLISH_SUBJECT_PRONOUNS = frozenset(
     {"i", "you", "he", "she", "it", "we", "they"}
 )
+_ENGLISH_OBJECT_PRONOUNS = frozenset({"me", "him", "her", "us", "them"})
 _ENGLISH_DETERMINERS = frozenset(
     {
         "a",
@@ -166,8 +177,10 @@ _ENGLISH_AUXILIARIES = frozenset(
         "has",
         "have",
         "is",
+        "may",
         "might",
         "must",
+        "shall",
         "should",
         "was",
         "were",
@@ -197,6 +210,7 @@ _ENGLISH_ADJECTIVES = frozenset(
     {
         "available",
         "beautiful",
+        "blue",
         "free",
         "little",
         "open",
@@ -216,6 +230,7 @@ _ENGLISH_NOUNS = frozenset(
         "class",
         "coffee",
         "college",
+        "children",
         "evening",
         "garden",
         "lunch",
@@ -234,36 +249,91 @@ _ENGLISH_NOUNS = frozenset(
         "window",
     }
 )
-_ENGLISH_VERBS = frozenset(
+_ENGLISH_VERB_BASES = frozenset(
     {
         "arrive",
-        "arrives",
-        "arrived",
-        "closes",
-        "closed",
         "close",
-        "looks",
-        "looked",
+        "find",
+        "finish",
+        "help",
         "look",
-        "opens",
-        "opened",
         "open",
+        "pass",
+        "play",
         "read",
-        "reads",
-        "reading",
-        "sings",
-        "sang",
-        "starts",
-        "started",
+        "roll",
+        "sing",
         "start",
         "visit",
-        "visits",
-        "visited",
         "walk",
-        "walked",
-        "walks",
+        "wait",
     }
 )
+_ENGLISH_IRREGULAR_PAST = frozenset({"read", "sang", "found"})
+_ENGLISH_IRREGULAR_PARTICIPLES = frozenset({"read", "found", "been", "being"})
+_ENGLISH_IRREGULAR_PLURAL_NOUNS = frozenset(
+    {"children", "people", "men", "women"}
+)
+_ENGLISH_CONNECTORS = frozenset({"and", "or", "but", "because", "so"})
+_ENGLISH_NEGATIONS = frozenset({"not"})
+_ENGLISH_CONTRACTIONS = {
+    "can't": ("can", "not"),
+    "cannot": ("can", "not"),
+    "couldn't": ("could", "not"),
+    "didn't": ("did", "not"),
+    "doesn't": ("does", "not"),
+    "don't": ("do", "not"),
+    "hadn't": ("had", "not"),
+    "hasn't": ("has", "not"),
+    "haven't": ("have", "not"),
+    "isn't": ("is", "not"),
+    "mightn't": ("might", "not"),
+    "mustn't": ("must", "not"),
+    "shan't": ("shall", "not"),
+    "shouldn't": ("should", "not"),
+    "wasn't": ("was", "not"),
+    "weren't": ("were", "not"),
+    "won't": ("will", "not"),
+    "wouldn't": ("would", "not"),
+    "i'm": ("i", "am"),
+    "you're": ("you", "are"),
+    "he's": ("he", "is"),
+    "she's": ("she", "is"),
+    "it's": ("it", "is"),
+    "we're": ("we", "are"),
+    "they're": ("they", "are"),
+    "i've": ("i", "have"),
+    "you've": ("you", "have"),
+    "we've": ("we", "have"),
+    "they've": ("they", "have"),
+    "i'll": ("i", "will"),
+    "you'll": ("you", "will"),
+    "he'll": ("he", "will"),
+    "she'll": ("she", "will"),
+    "it'll": ("it", "will"),
+    "we'll": ("we", "will"),
+    "they'll": ("they", "will"),
+    "that's": ("that", "is"),
+    "there's": ("there", "is"),
+}
+_ENGLISH_BE_AUXILIARIES = frozenset(
+    {"am", "are", "be", "been", "being", "is", "was", "were"}
+)
+_ENGLISH_MODAL_AUXILIARIES = frozenset(
+    {
+        "can",
+        "could",
+        "may",
+        "might",
+        "must",
+        "shall",
+        "should",
+        "will",
+        "would",
+    }
+)
+_ENGLISH_DO_AUXILIARIES = frozenset({"did", "do", "does"})
+_ENGLISH_HAVE_AUXILIARIES = frozenset({"had", "has", "have"})
 
 
 def _result(
@@ -288,107 +358,355 @@ def _result(
     )
 
 
-def _has_english_context(tokens: tuple[str, ...]) -> bool:
-    for index, token in enumerate(tokens):
-        if token in _ENGLISH_DETERMINERS:
-            noun_index = next(
-                (
-                    candidate
-                    for candidate in range(index + 1, min(index + 4, len(tokens)))
-                    if tokens[candidate] in _ENGLISH_NOUNS
-                ),
-                None,
+def _english_verb_forms(token: str) -> frozenset[str]:
+    forms: set[str] = set()
+    if token in _ENGLISH_VERB_BASES:
+        forms.add("base")
+    if token in _ENGLISH_IRREGULAR_PAST:
+        forms.add("past")
+    if token in _ENGLISH_IRREGULAR_PARTICIPLES:
+        forms.add("participle")
+
+    for base in _ENGLISH_VERB_BASES:
+        if token == _english_third_person_form(base):
+            forms.add("third_person")
+        if token == _english_regular_past_form(base):
+            forms.add("past")
+        if token == _english_present_participle_form(base):
+            forms.add("participle")
+
+    if (
+        token.endswith("ed")
+        and len(token) > 4
+        and any(character in "aeiou" for character in token[:-2])
+    ):
+        forms.add("past")
+    if (
+        token.endswith("ing")
+        and len(token) >= 6
+        and any(character in "aeiou" for character in token[:-3])
+    ):
+        forms.add("participle")
+    return frozenset(forms)
+
+
+def _english_third_person_form(base: str) -> str:
+    if base.endswith("y") and len(base) > 1 and base[-2] not in "aeiou":
+        return base[:-1] + "ies"
+    if base.endswith(("s", "sh", "ch", "x", "z", "o")):
+        return base + "es"
+    return base + "s"
+
+
+def _english_regular_past_form(base: str) -> str:
+    if base.endswith("e"):
+        return base + "d"
+    if base.endswith("y") and len(base) > 1 and base[-2] not in "aeiou":
+        return base[:-1] + "ied"
+    return base + "ed"
+
+
+def _english_present_participle_form(base: str) -> str:
+    if base.endswith("ie"):
+        return base[:-2] + "ying"
+    if base.endswith("e") and not base.endswith("ee"):
+        return base[:-1] + "ing"
+    return base + "ing"
+
+
+def _expand_english_contractions(tokens: tuple[str, ...]) -> tuple[str, ...]:
+    expanded: list[str] = []
+    for token in tokens:
+        normalized = token.casefold().replace("’", "'")
+        expanded.extend(_ENGLISH_CONTRACTIONS.get(normalized, (normalized,)))
+    return tuple(expanded)
+
+
+def _subject_agreement(subject: str) -> str:
+    if subject == "i":
+        return "first_singular"
+    if subject == "you":
+        return "second_person"
+    if (
+        subject in {"we", "they"}
+        or subject in _ENGLISH_IRREGULAR_PLURAL_NOUNS
+    ):
+        return "plural"
+    if subject.endswith("s") and not subject.endswith(("ss", "us", "is")):
+        return "plural"
+    return "third_singular"
+
+
+def _is_possible_noun_head(token: str) -> bool:
+    if token in _ENGLISH_NOUNS or token in _ENGLISH_IRREGULAR_PLURAL_NOUNS:
+        return True
+    excluded = (
+        _ENGLISH_DETERMINERS
+        | _ENGLISH_SUBJECT_PRONOUNS
+        | _ENGLISH_OBJECT_PRONOUNS
+        | _ENGLISH_PREPOSITIONS
+        | _ENGLISH_AUXILIARIES
+        | _ENGLISH_ADJECTIVES
+        | _ENGLISH_CONNECTORS
+        | _ENGLISH_NEGATIONS
+        | _ENGLISH_VERB_BASES
+        | frozenset({"please", "very"})
+    )
+    return len(token) > 1 and token not in excluded and not _english_verb_forms(token)
+
+
+def _noun_head_candidates(
+    tokens: tuple[str, ...],
+    start: int,
+) -> tuple[int, ...]:
+    candidates: list[int] = []
+    for index in range(start, min(start + 5, len(tokens))):
+        token = tokens[index]
+        if token in _ENGLISH_CONNECTORS or token in _ENGLISH_PREPOSITIONS:
+            break
+        if token in _ENGLISH_ADJECTIVES or token in _ENGLISH_DETERMINERS:
+            continue
+        if _is_possible_noun_head(token):
+            candidates.append(index)
+    return tuple(candidates)
+
+
+def _noun_phrase_end(tokens: tuple[str, ...], start: int) -> int | None:
+    if start >= len(tokens):
+        return None
+    if tokens[start] in _ENGLISH_OBJECT_PRONOUNS:
+        return start + 1
+    if tokens[start] in _ENGLISH_DETERMINERS:
+        candidates = _noun_head_candidates(tokens, start + 1)
+        return candidates[0] + 1 if candidates else None
+    if _is_possible_noun_head(tokens[start]):
+        return start + 1
+    return None
+
+
+def _has_complete_determiner_phrases(
+    tokens: tuple[str, ...],
+    start: int,
+) -> bool:
+    return all(
+        _noun_phrase_end(tokens, index) is not None
+        for index in range(start, len(tokens))
+        if tokens[index] in _ENGLISH_DETERMINERS
+    )
+
+
+def _has_no_extra_predicate(tokens: tuple[str, ...], start: int) -> bool:
+    for token in tokens[start:]:
+        if token in _ENGLISH_AUXILIARIES:
+            return False
+        if _english_verb_forms(token).intersection({"past", "third_person"}):
+            return False
+    return _has_complete_determiner_phrases(tokens, start)
+
+
+def _auxiliary_agrees(auxiliary: str, agreement: str) -> bool:
+    if auxiliary == "am":
+        return agreement == "first_singular"
+    if auxiliary in {"is", "has", "does"}:
+        return agreement == "third_singular"
+    if auxiliary in {"are", "were"}:
+        return agreement in {"second_person", "plural"}
+    if auxiliary == "was":
+        return agreement in {"first_singular", "third_singular"}
+    if auxiliary in {"have", "do"}:
+        return agreement != "third_singular"
+    if auxiliary in {"be", "been", "being"}:
+        return False
+    return True
+
+
+def _english_complement_end(
+    tokens: tuple[str, ...],
+    start: int,
+) -> int | None:
+    if start >= len(tokens):
+        return None
+    token = tokens[start]
+    if token in _ENGLISH_ADJECTIVES:
+        return start + 1
+    if "participle" in _english_verb_forms(token):
+        return start + 1
+    if token in _ENGLISH_PREPOSITIONS:
+        return _noun_phrase_end(tokens, start + 1)
+    return _noun_phrase_end(tokens, start)
+
+
+def _has_auxiliary_predicate(
+    tokens: tuple[str, ...],
+    auxiliary_index: int,
+    complement_index: int,
+    agreement: str,
+    require_content_verb: bool,
+) -> bool:
+    auxiliary = tokens[auxiliary_index]
+    if not _auxiliary_agrees(auxiliary, agreement):
+        return False
+    if (
+        complement_index < len(tokens)
+        and tokens[complement_index] in _ENGLISH_NEGATIONS
+    ):
+        complement_index += 1
+    if complement_index >= len(tokens):
+        return False
+
+    if auxiliary in _ENGLISH_BE_AUXILIARIES:
+        complement = tokens[complement_index]
+        has_content_verb = "participle" in _english_verb_forms(complement)
+        if require_content_verb and not has_content_verb:
+            return False
+        complement_end = _english_complement_end(tokens, complement_index)
+        return (
+            complement_end is not None
+            and _has_no_extra_predicate(tokens, complement_end)
+        )
+
+    following = tokens[complement_index]
+    following_forms = _english_verb_forms(following)
+    if auxiliary in _ENGLISH_MODAL_AUXILIARIES:
+        if following == "be":
+            complement_end = _english_complement_end(tokens, complement_index + 1)
+            has_content_verb = (
+                complement_index + 1 < len(tokens)
+                and "participle"
+                in _english_verb_forms(tokens[complement_index + 1])
             )
-            if noun_index is not None and _has_english_predicate(tokens, noun_index):
-                return True
-
-        if token in _ENGLISH_SUBJECT_PRONOUNS and index + 1 < len(tokens):
-            following = tokens[index + 1]
-            if following in _ENGLISH_AUXILIARIES:
-                complement = tokens[index + 2 : index + 7]
-                if (
-                    complement
-                    and complement[0] not in _ENGLISH_AUXILIARIES
-                    and any(
-                        item in _ENGLISH_ADJECTIVES | _ENGLISH_NOUNS
-                        for item in complement
-                    )
-                ):
-                    return True
-                if (
-                    len(complement) >= 2
-                    and complement[0] in _ENGLISH_PREPOSITIONS
-                    and any(item in _ENGLISH_NOUNS for item in complement[1:])
-                ):
-                    return True
-                if (
-                    complement
-                    and complement[0] not in _ENGLISH_AUXILIARIES
-                    and any(item in _ENGLISH_VERBS for item in complement)
-                ):
-                    return True
-
-            if following in _ENGLISH_VERBS:
-                complement = tokens[index + 2 : index + 8]
-                if any(
-                    item in _ENGLISH_DETERMINERS | _ENGLISH_PREPOSITIONS
-                    for item in complement
-                ) and any(
-                    item in _ENGLISH_NOUNS for item in complement
-                ):
-                    return True
-
-        if (
-            token in _ENGLISH_AUXILIARIES
-            and index + 2 < len(tokens)
-            and tokens[index + 1] in _ENGLISH_SUBJECT_PRONOUNS
-        ):
-            complement = tokens[index + 2 : index + 7]
-            if any(item in _ENGLISH_ADJECTIVES for item in complement):
-                return True
-            if (
-                len(complement) >= 2
-                and complement[0] in _ENGLISH_PREPOSITIONS
-                and any(item in _ENGLISH_NOUNS for item in complement[1:])
-            ):
-                return True
-
+            return (
+                complement_end is not None
+                and (not require_content_verb or has_content_verb)
+                and _has_no_extra_predicate(tokens, complement_end)
+            )
+        return (
+            "base" in following_forms
+            and _has_no_extra_predicate(tokens, complement_index + 1)
+        )
+    if auxiliary in _ENGLISH_DO_AUXILIARIES:
+        return (
+            "base" in following_forms
+            and _has_no_extra_predicate(tokens, complement_index + 1)
+        )
+    if auxiliary in _ENGLISH_HAVE_AUXILIARIES:
+        return (
+            bool(following_forms.intersection({"past", "participle"}))
+            and _has_no_extra_predicate(tokens, complement_index + 1)
+        )
     return False
 
 
-def _has_english_predicate(
+def _has_clause_predicate(
     tokens: tuple[str, ...],
-    noun_index: int,
+    predicate_index: int,
+    agreement: str,
+    require_content_verb: bool,
 ) -> bool:
-    for index in range(noun_index + 1, min(noun_index + 5, len(tokens))):
-        predicate = tokens[index]
-        if predicate in _ENGLISH_VERBS:
-            return True
-        if predicate not in _ENGLISH_AUXILIARIES:
-            continue
+    if predicate_index >= len(tokens):
+        return False
+    predicate = tokens[predicate_index]
+    if predicate in _ENGLISH_AUXILIARIES:
+        return _has_auxiliary_predicate(
+            tokens,
+            predicate_index,
+            predicate_index + 1,
+            agreement,
+            require_content_verb,
+        )
 
-        complement = tokens[index + 1 : index + 5]
-        if any(
-            item in _ENGLISH_ADJECTIVES | _ENGLISH_NOUNS
-            for item in complement
+    forms = _english_verb_forms(predicate)
+    finite = "past" in forms or (
+        "third_person" in forms
+        if agreement == "third_singular"
+        else "base" in forms
+    )
+    return finite and _has_no_extra_predicate(tokens, predicate_index + 1)
+
+
+def _has_english_context(
+    tokens: tuple[str, ...],
+    initial_capitalized: bool = False,
+    require_content_verb: bool = False,
+) -> bool:
+    if not tokens:
+        return False
+
+    if tokens[0] == "please":
+        if len(tokens) < 2 or "base" not in _english_verb_forms(tokens[1]):
+            return False
+        return _has_no_extra_predicate(tokens, 2)
+
+    if (
+        tokens[0] in _ENGLISH_AUXILIARIES
+        and len(tokens) > 1
+        and tokens[1] in _ENGLISH_SUBJECT_PRONOUNS
+    ):
+        return _has_auxiliary_predicate(
+            tokens,
+            0,
+            2,
+            _subject_agreement(tokens[1]),
+            require_content_verb,
+        )
+
+    if tokens[0] in _ENGLISH_SUBJECT_PRONOUNS:
+        return _has_clause_predicate(
+            tokens,
+            1,
+            _subject_agreement(tokens[0]),
+            require_content_verb,
+        )
+
+    if tokens[0] in _ENGLISH_DETERMINERS:
+        for head_index in _noun_head_candidates(tokens, 1):
+            if _has_clause_predicate(
+                tokens,
+                head_index + 1,
+                _subject_agreement(tokens[head_index]),
+                require_content_verb,
+            ):
+                return True
+        return False
+
+    if _is_possible_noun_head(tokens[0]) and (
+        tokens[0] in _ENGLISH_NOUNS
+        or tokens[0] in _ENGLISH_IRREGULAR_PLURAL_NOUNS
+        or _subject_agreement(tokens[0]) == "plural"
+    ):
+        if _has_clause_predicate(
+            tokens,
+            1,
+            _subject_agreement(tokens[0]),
+            require_content_verb,
         ):
             return True
-        if (
-            len(complement) >= 2
-            and complement[0] in _ENGLISH_PREPOSITIONS
-            and any(item in _ENGLISH_NOUNS for item in complement[1:])
-        ):
-            return True
+
+    if (
+        initial_capitalized
+        and tokens[0] not in _ENGLISH_AUXILIARIES
+        and tokens[0] not in _ENGLISH_PREPOSITIONS
+        and tokens[0] not in _ENGLISH_CONNECTORS
+        and _is_possible_noun_head(tokens[0])
+    ):
+        return _has_clause_predicate(
+            tokens,
+            1,
+            "third_singular",
+            require_content_verb,
+        )
+
     return False
 
 
 def detect_english(text: str) -> LanguageDetectionResult:
     """Detect conservative English evidence without classifying intent.
 
-    English is reported only when a reviewed-style contextual pattern is
-    present. Latin letters, isolated words, names, and Romanized Telugu
-    indicators are insufficient. This narrow prototype may return
-    ``unknown`` for valid English outside its evidence vocabulary.
+    English requires a bounded clause or request pattern, not merely Latin
+    letters or isolated vocabulary. Strong Romanized Telugu indicators veto
+    an English result; a soft transliteration overlap needs a content-verb
+    pattern. These lightweight rules are not a full grammar and may abstain
+    on valid English outside their coverage.
     """
     if not isinstance(text, str):
         raise TypeError("text must be a string.")
@@ -402,6 +720,7 @@ def detect_english(text: str) -> LanguageDetectionResult:
 
     analysis_text = unicodedata.normalize("NFC", text)
     analysis_text = _URL_PATTERN.sub(" ", analysis_text)
+    analysis_text = _ENGLISH_NUMBER_MODIFIER_PATTERN.sub(" ", analysis_text)
     telugu_letters, latin_letters, other_letters = _letter_script_counts(
         analysis_text
     )
@@ -436,13 +755,21 @@ def detect_english(text: str) -> LanguageDetectionResult:
             uncertainty_reason="telugu_script_present",
         )
 
-    sentences = tuple(
-        tuple(_ENGLISH_TOKEN_PATTERN.findall(sentence.casefold()))
-        for sentence in re.split(r"[.!?;:\n]+", analysis_text)
+    sentence_views = []
+    for sentence in re.split(r"[.!?;:\n]+", analysis_text):
+        raw_tokens = tuple(_ENGLISH_TOKEN_PATTERN.findall(sentence))
+        tokens = _expand_english_contractions(raw_tokens)
+        if tokens:
+            sentence_views.append(
+                (
+                    tokens,
+                    bool(raw_tokens and raw_tokens[0][:1].isupper()),
+                )
+            )
+    romanized_tokens = frozenset(
+        _ROMANIZED_TELUGU_TOKEN_PATTERN.findall(analysis_text.casefold())
     )
-    tokens = tuple(token for sentence in sentences for token in sentence)
-    token_set = set(tokens)
-    if token_set.intersection(_ROMANIZED_TELUGU_INDICATORS):
+    if romanized_tokens.intersection(_STRONG_ROMANIZED_TELUGU_INDICATORS):
         return _result(
             ExplanationCode.AMBIGUOUS_LANGUAGE_EVIDENCE,
             script_evidence,
@@ -457,7 +784,21 @@ def detect_english(text: str) -> LanguageDetectionResult:
             uncertainty_reason="romanized_telugu_evidence",
         )
 
-    if not any(_has_english_context(sentence) for sentence in sentences):
+    soft_telugu_overlap = "ela" in romanized_tokens
+    if not any(
+        _has_english_context(
+            sentence_tokens,
+            initial_capitalized,
+            require_content_verb=soft_telugu_overlap,
+        )
+        for sentence_tokens, initial_capitalized in sentence_views
+    ):
+        if soft_telugu_overlap:
+            return _result(
+                ExplanationCode.AMBIGUOUS_LANGUAGE_EVIDENCE,
+                script_evidence,
+                uncertainty_reason="telugu_transliteration_overlap",
+            )
         return _result(
             ExplanationCode.INSUFFICIENT_ENGLISH_EVIDENCE,
             script_evidence,

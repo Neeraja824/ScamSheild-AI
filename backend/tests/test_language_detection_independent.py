@@ -400,6 +400,7 @@ def test_detector_imports_only_standard_library_modules() -> None:
         "I will visit a museum after lunch.",
         "Are they ready for the lesson today?",
         "The timetable for 2030 is available at https://example.org/calendar.",
+        "The garden looks peaceful after rain 2026! https://example.org 🙂",
     ],
 )
 def test_independent_contextual_english_examples_are_detected(
@@ -472,3 +473,84 @@ def test_english_detector_rejects_non_string_values_without_echoing_them() -> No
         with pytest.raises(TypeError, match="text must be a string") as exc_info:
             detect_english(value)  # type: ignore[arg-type]
         assert repr(value) not in str(exc_info.value)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We read.",
+        "Please pass the salt.",
+        "I can't find my keys.",
+        "I can’t find my keys.",
+        "Children are playing outside.",
+        "It's a beautiful evening.",
+        "The blue bicycle rolled downhill.",
+        "Mira reads a novel every night.",
+        "The visitors admired a mural.",
+        "A curious violinist performed outdoors.",
+        "Those hikers rested beside a lake.",
+        "The silent chair sings at noon.",
+        "I will be ready by noon.",
+        "We are reading.",
+    ],
+)
+def test_independent_english_structure_and_lexical_generalization(
+    text: str,
+) -> None:
+    result = detect_english(text)
+
+    assert result.language_code is LanguageCode.ENGLISH
+    assert result.detection_status is DetectionStatus.DETECTED
+    assert result.explanation_code is ExplanationCode.ENGLISH_CONTEXT_DETECTED
+    assert result.script_evidence == ("latin",)
+    assert result.uncertainty_reason is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The bird open is.",
+        "I will the garden walk.",
+        "The bird is open is.",
+        "The student are playing outside.",
+        "Please pass the.",
+    ],
+)
+def test_independent_malformed_english_evidence_abstains(text: str) -> None:
+    result = detect_english(text)
+
+    assert result.language_code is LanguageCode.UNKNOWN
+    assert result.detection_status is DetectionStatus.UNKNOWN
+    assert result.explanation_code is ExplanationCode.INSUFFICIENT_ENGLISH_EVIDENCE
+    assert result.uncertainty_reason == "insufficient_english_context"
+
+
+def test_overlapping_name_is_english_only_with_clear_lexical_predicate() -> None:
+    english_name = detect_english("Ela walks to school.")
+    ambiguous_name = detect_english("Ela is ready.")
+    strong_telugu_overlap = detect_english("Nenu is ready.")
+
+    assert english_name.language_code is LanguageCode.ENGLISH
+    assert ambiguous_name.language_code is LanguageCode.UNKNOWN
+    assert (
+        ambiguous_name.explanation_code
+        is ExplanationCode.AMBIGUOUS_LANGUAGE_EVIDENCE
+    )
+    assert strong_telugu_overlap.language_code is LanguageCode.UNKNOWN
+    assert detect_romanized_telugu("nenu ela velthunnanu").language_code is (
+        LanguageCode.ROMANIZED_TELUGU
+    )
+    assert (
+        detect_telugu_english_mixed("nenu class ki velthunnanu today").language_code
+        is LanguageCode.TELUGU_ENGLISH_MIXED
+    )
+
+
+def test_telugu_unicode_and_english_mixing_remain_separate_from_english() -> None:
+    telugu_text = "\u0c28\u0c2e\u0c38\u0c4d\u0c24\u0c47"
+    english = detect_english(telugu_text + " meeting today")
+    mixed = detect_telugu_english_mixed(telugu_text + " meeting today")
+
+    assert english.language_code is LanguageCode.UNKNOWN
+    assert english.uncertainty_reason == "telugu_script_present"
+    assert mixed.language_code is LanguageCode.TELUGU_ENGLISH_MIXED
