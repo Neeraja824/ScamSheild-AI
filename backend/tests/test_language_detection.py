@@ -1,0 +1,266 @@
+import unicodedata
+
+import pytest
+
+from ml.language_detection import (
+    DetectionStatus,
+    ExplanationCode,
+    LanguageCode,
+    detect_romanized_telugu,
+    detect_telugu_script,
+)
+
+TELUGU_TEXT = "\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41"
+
+
+def test_telugu_script_only_text_is_detected_as_script_evidence() -> None:
+    result = detect_telugu_script(TELUGU_TEXT)
+
+    assert result.language_code is LanguageCode.TELUGU_SCRIPT
+    assert result.detection_status is DetectionStatus.DETECTED
+    assert result.explanation_code is ExplanationCode.TELUGU_SCRIPT_DETECTED
+    assert result.script_evidence == ("telugu",)
+    assert result.uncertainty_reason is None
+
+
+def test_english_only_text_is_not_classified_as_telugu() -> None:
+    result = detect_telugu_script("Hello world")
+
+    assert result.language_code is LanguageCode.UNKNOWN
+    assert result.detection_status is DetectionStatus.UNKNOWN
+    assert result.explanation_code is ExplanationCode.NO_TELUGU_SCRIPT
+    assert result.script_evidence == ("latin",)
+    assert result.uncertainty_reason == "no_telugu_script_letters"
+
+
+def test_telugu_and_english_mixed_scripts_return_unknown() -> None:
+    result = detect_telugu_script(TELUGU_TEXT + " meeting")
+
+    assert result.language_code is LanguageCode.UNKNOWN
+    assert result.detection_status is DetectionStatus.UNKNOWN
+    assert result.explanation_code is ExplanationCode.MIXED_SCRIPT
+    assert result.script_evidence == ("telugu", "latin")
+
+
+@pytest.mark.parametrize("text", ["12345", "https://example.com", "www.example.com"])
+def test_numbers_and_urls_only_have_no_script_evidence(text: str) -> None:
+    result = detect_telugu_script(text)
+
+    assert result.language_code is LanguageCode.UNKNOWN
+    assert result.explanation_code is ExplanationCode.NON_LINGUISTIC_ONLY
+    assert result.script_evidence == ()
+
+
+def test_emojis_only_have_no_script_evidence() -> None:
+    result = detect_telugu_script("\U0001f600\U0001f642")
+
+    assert result.language_code is LanguageCode.UNKNOWN
+    assert result.explanation_code is ExplanationCode.NON_LINGUISTIC_ONLY
+    assert result.script_evidence == ()
+
+
+def test_punctuation_only_has_no_script_evidence() -> None:
+    result = detect_telugu_script("...!?")
+
+    assert result.language_code is LanguageCode.UNKNOWN
+    assert result.explanation_code is ExplanationCode.NON_LINGUISTIC_ONLY
+    assert result.script_evidence == ()
+
+
+@pytest.mark.parametrize("text", ["", " ", "\t\r\n"])
+def test_empty_and_whitespace_only_input_is_unknown(text: str) -> None:
+    result = detect_telugu_script(text)
+
+    assert result.language_code is LanguageCode.UNKNOWN
+    assert result.explanation_code is ExplanationCode.EMPTY_INPUT
+    assert result.uncertainty_reason == "empty_or_whitespace_only"
+
+
+def test_telugu_text_with_digits_and_punctuation_is_detected() -> None:
+    result = detect_telugu_script(TELUGU_TEXT + " 123,!?")
+
+    assert result.language_code is LanguageCode.TELUGU_SCRIPT
+    assert result.script_evidence == ("telugu",)
+
+
+def test_unsupported_script_returns_unknown() -> None:
+    hindi_text = "\u0928\u092e\u0938\u094d\u0924\u0947"
+    result = detect_telugu_script(hindi_text)
+
+    assert result.language_code is LanguageCode.UNKNOWN
+    assert result.explanation_code is ExplanationCode.UNSUPPORTED_SCRIPT
+    assert result.script_evidence == ("other",)
+    assert result.uncertainty_reason == "unsupported_script"
+
+
+def test_nfc_normalization_produces_equivalent_analysis_without_mutation() -> None:
+    decomposed = "\u0c15\u0c15\u0c46\u0c56"
+    normalized = unicodedata.normalize("NFC", decomposed)
+    assert normalized != decomposed
+
+    original = decomposed
+    decomposed_result = detect_telugu_script(decomposed)
+    normalized_result = detect_telugu_script(normalized)
+
+    assert decomposed == original
+    assert decomposed_result == normalized_result
+    assert decomposed_result.language_code is LanguageCode.TELUGU_SCRIPT
+
+
+@pytest.mark.parametrize("value", [None, 1, [], {}, b"text"])
+def test_invalid_input_types_raise_safe_type_error(value: object) -> None:
+    with pytest.raises(TypeError, match="text must be a string"):
+        detect_telugu_script(value)  # type: ignore[arg-type]
+
+
+def test_single_telugu_letter_is_insufficient() -> None:
+    result = detect_telugu_script("\u0c15")
+
+    assert result.language_code is LanguageCode.UNKNOWN
+    assert result.explanation_code is ExplanationCode.INSUFFICIENT_TELUGU_EVIDENCE
+    assert result.uncertainty_reason == "insufficient_telugu_letters"
+
+
+def test_repeated_calls_return_identical_privacy_safe_results() -> None:
+    text = TELUGU_TEXT + " 123"
+
+    first = detect_telugu_script(text)
+    second = detect_telugu_script(text)
+
+    assert first == second
+    assert text not in repr(first)
+    assert "123" not in repr(first)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "meeru ela unnaru",
+        "nenu college ki velthunnanu",
+        "naaku telugu chala ishtam",
+        "meeru ekkada unnaru",
+    ],
+)
+def test_clear_romanized_telugu_phrases_are_detected(text: str) -> None:
+    result = detect_romanized_telugu(text)
+
+    assert result.language_code is LanguageCode.ROMANIZED_TELUGU
+    assert result.detection_status is DetectionStatus.DETECTED
+    assert result.explanation_code is ExplanationCode.ROMANIZED_TELUGU_DETECTED
+    assert result.script_evidence == ("latin",)
+    assert result.uncertainty_reason is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "naku chaala istam",
+        "nenu college ki veltunnanu",
+        "meeru ela unnaru",
+    ],
+)
+def test_common_transliteration_spelling_variants_are_supported(text: str) -> None:
+    assert (
+        detect_romanized_telugu(text).language_code
+        is LanguageCode.ROMANIZED_TELUGU
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "you are going to the college today",
+        "you are is the college help please",
+        "please help me with the college",
+    ],
+)
+def test_english_words_do_not_trigger_romanized_telugu(text: str) -> None:
+    assert detect_romanized_telugu(text).language_code is LanguageCode.UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["ela", "meeru", "meeru ela", "meeru meeru ela", "meeru ela ela"],
+)
+def test_very_short_or_single_indicator_input_is_unknown(text: str) -> None:
+    assert detect_romanized_telugu(text).language_code is LanguageCode.UNKNOWN
+
+
+@pytest.mark.parametrize("text", ["12345", "...!?", "42 🙂"])
+def test_numbers_and_punctuation_only_are_unknown(text: str) -> None:
+    result = detect_romanized_telugu(text)
+
+    assert result.language_code is LanguageCode.UNKNOWN
+    assert result.explanation_code is ExplanationCode.NON_LINGUISTIC_ONLY
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "https://example.com/nenu-ela-unnaru",
+        "www.example.com/meeru/ekkada/unnaru",
+        "😀🙂",
+        "meeru ela unnaru 😀",
+    ],
+)
+def test_urls_and_emojis_are_not_language_indicators(text: str) -> None:
+    result = detect_romanized_telugu(text)
+
+    if "meeru ela unnaru" in text:
+        assert result.language_code is LanguageCode.ROMANIZED_TELUGU
+    else:
+        assert result.language_code is LanguageCode.UNKNOWN
+
+
+@pytest.mark.parametrize("text", [TELUGU_TEXT, TELUGU_TEXT + " hello"])
+def test_telugu_unicode_text_is_not_romanized_telugu(text: str) -> None:
+    result = detect_romanized_telugu(text)
+
+    assert result.language_code is LanguageCode.UNKNOWN
+    assert "telugu" in result.script_evidence
+
+
+def test_telugu_unicode_detection_from_phase_8_31_is_unchanged() -> None:
+    result = detect_telugu_script(TELUGU_TEXT)
+
+    assert result.language_code is LanguageCode.TELUGU_SCRIPT
+    assert result.explanation_code is ExplanationCode.TELUGU_SCRIPT_DETECTED
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "you are",
+        "college help please",
+        "nenu please help",
+    ],
+)
+def test_ambiguous_latin_text_remains_unknown(text: str) -> None:
+    assert detect_romanized_telugu(text).language_code is LanguageCode.UNKNOWN
+
+
+@pytest.mark.parametrize("text", ["", " ", "\t\r\n"])
+def test_romanized_telugu_empty_input_is_unknown(text: str) -> None:
+    result = detect_romanized_telugu(text)
+
+    assert result.language_code is LanguageCode.UNKNOWN
+    assert result.explanation_code is ExplanationCode.EMPTY_INPUT
+
+
+@pytest.mark.parametrize("value", [None, 1, [], {}, b"text"])
+def test_romanized_telugu_invalid_input_types_raise_safe_type_error(
+    value: object,
+) -> None:
+    with pytest.raises(TypeError, match="text must be a string"):
+        detect_romanized_telugu(value)  # type: ignore[arg-type]
+
+
+def test_romanized_telugu_results_are_repeatable_and_do_not_expose_text() -> None:
+    text = "nenu college ki velthunnanu"
+
+    first = detect_romanized_telugu(text)
+    second = detect_romanized_telugu(text)
+
+    assert first == second
+    assert text not in repr(first)
+    assert "velthunnanu" not in repr(first)

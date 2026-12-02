@@ -35,7 +35,7 @@ class IndicatorInputError(ValueError):
     """Raised when the structured indicator input violates its contract."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class AnalysisResult:
     """Immutable, explainable output for one indicator-only assessment."""
 

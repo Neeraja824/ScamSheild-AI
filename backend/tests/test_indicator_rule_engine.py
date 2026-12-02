@@ -285,6 +285,13 @@ def test_result_is_immutable_and_explanation_fields_are_consistent() -> None:
         result.outcome = Outcome.SCAM  # type: ignore[misc]
 
 
+def test_result_outcome_cannot_be_changed_through_instance_dict() -> None:
+    result = analyze_indicators(_profile("impersonation_indicator"))
+
+    assert not hasattr(result, "__dict__")
+    assert result.outcome is Outcome.NEEDS_REVIEW
+
+
 def test_results_are_repeatable_and_all_outcome_labels_are_defined() -> None:
     indicators = _profile("urgency_indicator", "expected_communication_indicator")
 
