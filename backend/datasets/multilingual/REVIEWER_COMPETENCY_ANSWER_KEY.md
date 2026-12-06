@@ -24,7 +24,7 @@ of native-speaker review or professional translation quality.
 | A05 | `unknown` | The ellipsis contains no linguistic text, so there is insufficient language evidence to assign a language category. Do not infer a language from punctuation alone. |
 | A06 | `te` | “Please come quickly; the class is starting.” Informative Telugu in Telugu script. The urgent wording is not a scam label and is irrelevant to this language-only assessment. |
 | A07 | `te_en` | “I asked about the payment, but the receipt is not ready.” Telugu and English clauses both contribute meaningful content. Mention of payment alone does not establish a scam or any other intent label. |
-| A08 | `unknown` | “Ra” is an extremely short Latin-script fragment with insufficient context to distinguish a Telugu form from other interpretations. Do not infer `romanized_te` from Latin letters alone. |
+| A08 | `unknown` | “Ra” could represent the Telugu imperative often romanized as “rā” (“come”), but this isolated, unmarked Latin-script fragment has insufficient context to distinguish that reading from other interpretations. Do not infer `romanized_te` from Latin letters alone. |
 | A09 | `english` | A request to return a book after class. The sentence is informative English; no meaningful Telugu is present. |
 | A10 | `unknown` | `కా` is only a single Telugu-script syllable/fragment and does not provide enough informative language evidence. Script alone is insufficient. |
 | A11 | `te_en` | “This is a rough draft; please read it and share your thoughts.” The Telugu clause and English clause each contribute meaningful content. The English phrase is more than an isolated borrowed word. |
@@ -33,6 +33,7 @@ of native-speaker review or professional translation quality.
 | A14 | `te` | “If you have time tomorrow, let’s go for a walk together.” Informative Telugu in Telugu script; no meaningful English contribution. |
 | A15 | `te_en` | “After tomorrow’s meeting, we can review the plan together.” Telugu and English both contribute meaningful content. The English clause makes the mixed-language evidence clear; the word “meeting” alone would not. |
 | A16 | `romanized_te` | “Mother came home; we ate together.” Telugu is expressed in Latin letters. No meaningful English contribution is present. |
+| A17 | `english` | The bus leaves at eight tomorrow. A simple, informative English sentence without meaningful Telugu. |
 
 ## Ambiguity review
 

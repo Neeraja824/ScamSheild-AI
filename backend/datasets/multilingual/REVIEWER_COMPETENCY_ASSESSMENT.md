@@ -241,6 +241,19 @@ Amma intiki vachindi; memu kalisi bhojanam chesam.
 **Language evidence and uncertainty (if any):**
 __________________________________________________________________________
 
+### A17
+
+**SYNTHETIC — ASSESSMENT ONLY — NOT DATA**
+
+The bus leaves at eight tomorrow.
+
+**Language label:** ____________________
+
+**Meaning in your own words:** ___________________________________________
+
+**Language evidence and uncertainty (if any):**
+__________________________________________________________________________
+
 ## Submission notes
 
 Use a non-identifying reviewer code if one is assigned through an approved

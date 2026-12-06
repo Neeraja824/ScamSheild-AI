@@ -1,6 +1,6 @@
 # Language Evaluation Reviewer Workflow
 
-**Status: Proposed workflow. Reviewer availability has not been confirmed.**
+**Status: Proposed workflow. Two reviewers have explicitly agreed to participate and self-report understanding Telugu script, Romanized Telugu, Telugu-English mixed messages, and English. Their competencies are not independently verified; formal appointments, conflict declarations, adjudication, and replacement arrangements remain pending.**
 
 This workflow is for language-evidence annotation only. It does not assess
 scam classification, message intent, or safety. Follow it only after the

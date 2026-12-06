@@ -22,7 +22,7 @@ qualification, or appointment is asserted by these materials.
 
 1. A project-owner-authorized assessment coordinator should issue the same
    version of the assessment separately to each willing reviewer.
-2. Each reviewer completes all 16 items individually, without discussion,
+2. Each reviewer completes all 17 items individually, without discussion,
    collaboration, access to the other response, or access to the answer key.
 3. Reviewers record one of the existing labels for each item, a short
    paraphrase, the language evidence, and any uncertainty. They should not
