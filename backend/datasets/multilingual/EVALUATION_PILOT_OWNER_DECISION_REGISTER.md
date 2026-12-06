@@ -1,7 +1,7 @@
 # Evaluation Pilot Owner Decision Register
 
-**Phase:** 8.45
-**Status:** All decisions pending. Collection remains NO-GO.
+**Phase:** 8.46
+**Status:** Partial owner decisions recorded. Collection remains NO-GO.
 
 This register identifies project-owner decisions and operational evidence
 required before the multilingual language-evaluation pilot can collect
@@ -29,6 +29,62 @@ integration.
   2. **Operational task** — work a named responsible person must complete;
   3. **Evidence to verify** — the record the project owner or delegate must
      inspect before marking the item approved.
+
+## Phase 8.46 confirmed owner decisions
+
+The following decisions are approved by the project owner and are recorded
+from Phase 8.46. These entries do not create operational approval or convert
+an incomplete safeguard into an evidenced, executable requirement.
+
+1. Written informed consent is required before any genuine-message collection.
+2. Volunteers may withdraw.
+3. Withdrawn messages must be deleted from the dataset; related evaluation
+   records must also be removed where feasible.
+4. Access to genuine evaluation material is restricted to the project owner
+   and approved reviewers.
+5. Genuine messages must not be publicly shared or uploaded to GitHub.
+6. Original messages must be deleted within 30 days after evaluation completes.
+7. Only necessary anonymized evaluation results may be retained.
+8. The project owner is the Data Steward, responsible for consent records,
+   access control, deletion requests, and retention.
+9. Volunteers must be 18 years of age or older.
+10. Participation is voluntary, with no penalty for refusing or withdrawing.
+11. The preferred private storage path is
+    `C:\ScamShield-Private-Evaluation`, outside OneDrive. Folder creation and
+    security verification are still pending.
+
+## Phase 8.46 pending conditions
+
+- The identities and qualifications of the two Telugu-capable independent
+  reviewers have not yet been independently verified. Their willingness to
+  participate was confirmed in Phase 8.49.
+- The locked-test custodian remains pending; one reviewer is only a proposal
+  and is not confirmed.
+- The consent-record retention duration is not finalized.
+- Folder security and access controls have not been verified.
+- No genuine-message collection is authorized.
+
+These pending conditions do not waive any mandatory collection gate. They
+must not be inferred as owner approvals.
+
+## Phase 8.49 reviewer willingness confirmation
+
+Two Telugu-capable independent reviewers have explicitly agreed to participate
+in the multilingual evaluation pilot. No personal names or contact details are
+recorded in this register.
+
+This confirmation establishes willingness and availability only. It does not
+independently verify reviewer identities, Telugu/English competence, language
+and script qualifications, conflicts of interest, adjudication suitability,
+or replacement arrangements. Those checks remain mandatory and pending.
+
+## Phase 8.50 reviewer self-reported language capabilities
+
+Both willing reviewers report that they understand Telugu script, Romanized
+Telugu, Telugu-English mixed messages, and English. This is self-reported
+capability only; it is not independent verification of language competency,
+identity, or qualifications. Independent competency verification remains
+pending.
 
 ## Decision register
 
@@ -71,7 +127,7 @@ consent-recording procedure.
 
 | Owner decision | Responsible person | Evidence/reference | Status | Mandatory collection gate |
 |---|---|---|---|---|
-|  |  |  | PENDING | YES |
+| **PENDING:** Final consent wording and affirmative-consent procedure are not yet approved. Written informed consent is confirmed as a mandatory prerequisite in Phase 8.46. |  |  | PENDING | YES |
 
 ### 3. Withdrawal contact and process
 
@@ -94,7 +150,7 @@ separately protected records.
 
 | Owner decision | Responsible person | Evidence/reference | Status | Mandatory collection gate |
 |---|---|---|---|---|
-|  |  |  | PENDING | YES |
+| **PARTIAL:** Volunteers may withdraw; withdrawn messages and related evaluation records must be removed where feasible. The withdrawal route and executable process remain pending. |  | Phase 8.46 confirmed owner decisions | PENDING | YES |
 
 ### 4. Authorized data-access roles
 
@@ -113,7 +169,7 @@ records; no individual or role is assumed by this register.
 
 | Owner decision | Responsible person | Evidence/reference | Status | Mandatory collection gate |
 |---|---|---|---|---|
-|  |  |  | PENDING | YES |
+| **APPROVED:** Genuine evaluation material is restricted to the project owner and approved reviewers. Operational access roles and control records remain to be established. | Project owner | Phase 8.46 confirmed owner decisions | APPROVED | YES |
 
 ### 5. Storage location and security controls
 
@@ -134,7 +190,7 @@ check demonstrating the approved controls are in place.
 
 | Owner decision | Responsible person | Evidence/reference | Status | Mandatory collection gate |
 |---|---|---|---|---|
-|  |  |  | PENDING | YES |
+| **PENDING:** `C:\ScamShield-Private-Evaluation` outside OneDrive is the preferred location, but the folder and its security/access controls remain unverified. |  | Phase 8.46 pending conditions | PENDING | YES |
 
 ### 6. Retention period and deletion procedure
 
@@ -154,7 +210,7 @@ period and accountable role, plus evidence that the procedure is executable.
 
 | Owner decision | Responsible person | Evidence/reference | Status | Mandatory collection gate |
 |---|---|---|---|---|
-|  |  |  | PENDING | YES |
+| **PARTIAL:** Original messages must be deleted within 30 days after evaluation completes; only necessary anonymized evaluation results may be retained. The consent-record retention duration remains pending. | Project owner / Data Steward | Phase 8.46 confirmed owner decisions | PENDING | YES |
 
 ### 7. Data steward appointment
 
@@ -173,7 +229,7 @@ responsibilities. The person's name remains blank here until assigned.
 
 | Owner decision | Responsible person | Evidence/reference | Status | Mandatory collection gate |
 |---|---|---|---|---|
-|  |  |  | PENDING | YES |
+| **APPROVED:** The project owner is the Data Steward, responsible for consent records, access control, deletion requests, and retention. | Project owner | Phase 8.46 confirmed owner decisions | APPROVED | YES |
 
 ### 8. Independent bilingual reviewer availability and competency
 
@@ -195,7 +251,7 @@ here.
 
 | Owner decision | Responsible person | Evidence/reference | Status | Mandatory collection gate |
 |---|---|---|---|---|
-|  |  |  | PENDING | YES |
+| **PARTIAL:** Two Telugu-capable independent reviewers have explicitly agreed to participate. Both report understanding Telugu script, Romanized Telugu, Telugu-English mixed messages, and English; this is not independently verified. Reviewer identities and qualifications remain unverified, and appointments, competency evidence, conflicts, adjudication, and replacement coverage remain pending. |  | Phase 8.49 reviewer willingness confirmation; Phase 8.50 self-reported language capabilities | PENDING | YES |
 
 ### 9. Reviewer conflict-of-interest declarations
 
@@ -254,7 +310,7 @@ written lock/unblinding procedure.
 
 | Owner decision | Responsible person | Evidence/reference | Status | Mandatory collection gate |
 |---|---|---|---|---|
-|  |  |  | PENDING | YES |
+| **PENDING:** One reviewer is only a proposed custodian role and is not confirmed. The custodian, access restrictions, and lock/unblinding procedure remain pending. |  | Phase 8.46 pending conditions | PENDING | YES |
 
 ### 12. Dataset source permissions and license verification
 
@@ -276,7 +332,7 @@ license/consent references, with no unsupported provenance claims.
 
 | Owner decision | Responsible person | Evidence/reference | Status | Mandatory collection gate |
 |---|---|---|---|---|
-|  |  |  | PENDING | YES |
+| **PARTIAL:** Genuine messages must not be publicly shared or uploaded to GitHub. Source-category permissions, public-sharing limits, and license verification remain to be approved and evidenced. |  | Phase 8.46 confirmed owner decisions | PENDING | YES |
 
 ### 13. Pilot scope and sample targets
 
@@ -298,7 +354,7 @@ consistent with consent and source permissions.
 
 | Owner decision | Responsible person | Evidence/reference | Status | Mandatory collection gate |
 |---|---|---|---|---|
-|  |  |  | PENDING | YES |
+| **PARTIAL:** Volunteers must be 18+, participation must be voluntary, and refusal or withdrawal may have no penalty. The final pilot scope, sources, sample targets, and collection authorization remain pending. |  | Phase 8.46 confirmed owner decisions | PENDING | YES |
 
 ### 14. Privacy review and incident-response procedure
 
@@ -341,9 +397,16 @@ automatic approval is permitted.
 
 | Owner decision | Responsible person | Evidence/reference | Status | Mandatory collection gate |
 |---|---|---|---|---|
-|  |  |  | PENDING | YES |
+| **PENDING:** No genuine-message collection is authorized. This register does not replace the separate final project-owner start decision. |  | Phase 8.46 pending conditions | PENDING | YES |
 
 ## Final pre-collection gate
+
+**Mandatory collection gate: `NO-GO` until every owner-approved safeguard is
+evidenced as operational, both Telugu-capable independent reviewers and the
+custodian arrangements are confirmed, storage security and access controls
+are verified, consent-record handling is finalized, and explicit final start
+authorization is recorded. No genuine-message collection may begin while any
+of these prerequisites remain unresolved.**
 
 The only permitted outcomes are:
 
@@ -363,10 +426,15 @@ The only permitted outcomes are:
   storage/review procedures are ready, and the project owner has documented
   final authorization to begin the bounded collection.
 
-**Current outcome: `NO-GO`.** All 15 decisions are initially `PENDING`;
-therefore no collection is authorized. Approval must be explicit and
-documented. Document creation, a blank template, a successful test, or an
-assumption is never automatic approval.
+**Current outcome: `NO-GO`.** Phase 8.46 recorded several owner-approved
+privacy, consent, access, withdrawal, retention, and steward decisions, but
+mandatory operational evidence remains incomplete. In particular, two
+independent Telugu-capable reviewers, the locked-test custodian, the
+consent-record retention duration, verified storage security, source
+permissions, the final pilot scope, and the separate final start approval
+remain unresolved. No genuine-message collection is authorized. Document
+creation, a blank template, a successful test, or an assumption is never
+automatic approval.
 
 ## Ordered safe next actions for the project owner
 
