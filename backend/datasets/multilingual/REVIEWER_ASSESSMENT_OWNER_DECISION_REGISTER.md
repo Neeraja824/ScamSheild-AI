@@ -1,6 +1,6 @@
 # Synthetic Reviewer Assessment Owner Decision Register
 
-**Phase:** 8.59
+**Phase:** 8.78
 
 **Status:** Owner-confirmed decisions recorded. Synthetic assessment
 administration remains **NO-GO**.
@@ -195,18 +195,25 @@ procedure does not change the fixed-set policy: both reviewers receive the
 same 20 examples in the same order.
 
 The preparer and their qualifications, exact independent validation
-procedure and documentation beyond the approved disagreement-resolution
-procedure, verifier identity, eligibility and appointment,
-conflict-of-interest procedure, evidence storage, retention, and deletion
-remain undecided. The owner has approved one separate practice example before
-the 20-example practical assessment: both reviewers receive the same single
-practice example, kept separate from the 20 scored examples. The expected
-answer and explanation may be disclosed for that practice example. Practice
-responses must not count as qualification evidence; the practice example is
-only to help reviewers understand the instructions and response format. This
-phase records the policy only; no practice example is drafted or distributed
-in this phase. The specific acceptable experience evidence remains
-undecided.
+procedure, operational use of the approved minimum per-example record fields,
+additional documentation beyond those fields, verifier identity, eligibility
+and appointment, conflict-of-interest procedure, evidence storage, retention,
+and deletion remain undecided. The owner has approved one separate practice
+example before the 20-example practical assessment: both reviewers receive
+the same single practice example, kept separate from the 20 scored examples.
+The expected answer and explanation may be disclosed for that practice
+example. Practice responses must not count as qualification evidence; this
+practice example is only to help reviewers understand the instructions and
+response format. This phase records the policy only; no practice example is
+drafted or distributed in this phase. The owner has also approved these
+minimum documentation fields for each of the 20 practical examples reviewed
+during qualification validation: Example ID; reviewer/assessor role only,
+without personal identity details; expected language label; observations
+covering naturalness, spelling, transliteration, and ambiguity; suggested
+correction or removal; final disposition and reason; and review date. Do not
+collect unnecessary personal information. These are documentation
+requirements only; no validation evidence is collected in this phase. The
+specific acceptable experience evidence remains undecided.
 
 The owner approves a narrow answer-key access exception for the separately
 appointed, qualified, independent Telugu-language reviewer, solely for this

@@ -1,6 +1,6 @@
 # Reviewer Role Appointment and Qualification Audit
 
-**Phase:** 8.77
+**Phase:** 8.78
 
 **Audit date:** 2026-12-07
 
@@ -91,6 +91,25 @@ documents and no untracked files.
 | [REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md](./REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md) | `7EE9BB9F2C0997B848337FB6AA90C30D9C248DEFD846870BAF307A10A2A6BEB4` |
 | [REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md](./REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md) | `6050001EB1D27D8D6F82A5AB17AB7ECB57C81452954908DE7DA59087CBBADCCB` |
 
+### Phase 8.78 pre-edit baseline capture
+
+Immediately before this phase's edits, the repository was on branch `main`,
+up to date with `origin/main`, with a clean worktree. The complete `git
+status` output was:
+
+```text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+```
+
+| Target document | Baseline SHA-256 |
+|---|---|
+| [REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md](./REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md) | `CDFE4899BF5458E63AC6444D7BEB61B35E47C4E975FE84D2AD019C1F8E250FB1` |
+| [REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md](./REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md) | `B5215C024DA470C11159F34FF981771907781D3EBAD70EB12C584BDC70B0AF5A` |
+| [REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md](./REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md) | `8DB6FCE9375C47AD32DFBE43F6406726111EEBE0E786E116E11644B6C32A81DC` |
+
 ## Existing approved requirements
 
 The following requirements are recorded in the owner decision register:
@@ -121,10 +140,12 @@ The following requirements are recorded in the owner decision register:
   reasoning, no forced agreement or concealed disagreement, revision or
   removal of a disputed example before assessment use, documentation of the
   final disposition and reasoning, and exclusion of any example whose
-  disagreement remains unresolved. The preparer and qualifications, exact
-  validation procedure and documentation beyond this approved procedure,
-  acceptable experience evidence, independent verifier, appointment, access
-  implementation, and review remain pending.
+  disagreement remains unresolved. The owner has also approved minimum
+  per-example validation record fields, with role-only attribution and no
+  personal identity details. The preparer and qualifications, exact
+  validation procedure, operational use of those fields, any additional
+  documentation beyond them, acceptable experience evidence, independent
+  verifier, appointment, access implementation, and review remain pending.
 - **Decision 12 — approved:** assessment reporting is descriptive only, with
   correct, incorrect, and disputed responses reported separately. There is
   no pass/fail threshold or authorization for broad competency claims.
@@ -142,12 +163,13 @@ are not evidence that a person or safeguard exists operationally.
 The minimum language-capability dimensions, experience requirement, practical
 sample format and response fields, descriptive evaluation rubric,
 example-preparation method, fixed same-order set, disagreement-resolution
-procedure, and practice-example policy below are owner-approved. The preparer
-and qualifications, exact independent validation procedure and documentation
-beyond the approved disagreement-resolution procedure, verifier identity,
-eligibility and appointment, conflict-of-interest procedure, and evidence
-storage, retention, and deletion remain unresolved. No person is appointed,
-and no evidence has been collected or verified.
+procedure, practice-example policy, and minimum validation record fields
+below are owner-approved. The preparer and qualifications, exact independent
+validation procedure, operational use of the approved fields, any additional
+documentation beyond those fields, verifier identity, eligibility and
+appointment, conflict-of-interest procedure, and evidence storage, retention,
+and deletion remain unresolved. No person is appointed, and no evidence has
+been collected or verified.
 
 ### Telugu-language reviewer: approved capability dimensions
 
@@ -196,9 +218,9 @@ and no evidence has been collected or verified.
   disagreement, revise or remove any disputed example before assessment use,
   document the final disposition and reasoning, and exclude an example if
   disagreement remains unresolved. This does not change the fixed-set policy
-  below. Who prepares the examples and their qualifications, and exact
-  validation procedures and documentation beyond this approved
-  disagreement-resolution procedure remain undecided.
+  below. Who prepares the examples and their qualifications, the exact
+  validation procedure, operational use of the approved record fields, and
+  additional documentation beyond those fields remain undecided.
 - Both reviewers must receive exactly the same fixed set of 20 examples in
   the same order. Do not select randomly or give different example sets.
   Do not disclose the practical sample's expected language labels or answer
@@ -213,6 +235,14 @@ and no evidence has been collected or verified.
   only for understanding the instructions and response format. This policy
   does not alter the fixed 20-example set. No practice example is created or
   distributed in this phase.
+- For each of the 20 practical examples reviewed during qualification
+  validation, the owner-approved minimum record fields are: Example ID;
+  reviewer/assessor role only, without personal identity details; expected
+  language label; observations covering naturalness, spelling,
+  transliteration, and ambiguity; suggested correction or removal; final
+  disposition and reason; and review date. Do not collect unnecessary
+  personal information. These are documentation requirements only; no
+  validation evidence is collected in this phase.
 - The approved descriptive rubric has four dimensions: language
   identification; reasoning and supporting evidence; ambiguity recognition
   (including transliteration variation, mixed-language uncertainty, and
@@ -330,13 +360,14 @@ granted:
    Telugu-language experience and an independent 20-example practical review
    using the approved 4/4/4/4/4 distribution and required response tasks,
    with any optional credential used only as supporting evidence. Acceptable
-   experience documentation, preparer qualifications, and exact independent
-   validation procedure and documentation beyond the approved
-   disagreement-resolution procedure remain undecided. Apply that procedure
-   by recording each role's opinion and reasoning separately, documenting the
-   final disposition and reasoning, and excluding unresolved examples. The
-   approved rubric is descriptive; do not add a pass/fail threshold or overall
-   proficiency score.
+   experience documentation, preparer qualifications, the exact independent
+   validation procedure, operational use of the approved per-example record
+   fields, and additional documentation beyond those fields remain
+   undecided. Apply the disagreement procedure by recording each role's
+   opinion and reasoning separately, documenting the final disposition and
+   reasoning, and excluding unresolved examples. The approved rubric is
+   descriptive; do not add a pass/fail threshold or overall proficiency
+   score.
    The owner must still approve evidence handling, retention, and deletion.
    Do not gather personal documents or qualification evidence in this phase.
 3. **Identity and appointment record:** owner-approved record of the
@@ -368,7 +399,7 @@ material. No independent verification has occurred.
 | Blocker | Current state | Needed before appointment, access, or administration |
 |---|---|---|
 | Telugu-language reviewer appointment | Pending; no person appointed. | Owner-approved selection and appointment process; documented appointment after qualification and conflict checks. |
-| Practical sample preparation and administration | The 20-example distribution, five response fields, allowed language labels, four descriptive rubric dimensions, outcome categories, preparation method, fixed same-order set, disagreement-resolution procedure, and separate practice-example policy are approved. | Identify the preparer and verify their qualifications; document the independent language-validation and assessor-suitability checks and application of the approved procedure. Apply the practice-example policy without counting practice responses as qualification evidence. The practical sample's expected labels and answer key must remain undisclosed to both assessment participants; submissions must remain separate. No threshold or overall professional proficiency score is allowed. |
+| Practical sample preparation and administration | The 20-example distribution, five response fields, allowed language labels, four descriptive rubric dimensions, outcome categories, preparation method, fixed same-order set, disagreement-resolution procedure, separate practice-example policy, and minimum per-example validation record fields are approved. | Identify the preparer and verify their qualifications; document the independent language-validation and assessor-suitability checks and apply the approved record fields and disagreement procedure. Apply the practice-example policy without counting practice responses as qualification evidence. The practical sample's expected labels and answer key must remain undisclosed to both assessment participants; submissions must remain separate. No threshold or overall professional proficiency score is allowed. |
 | Language-review experience evidence | At least one year of relevant Telugu-language experience is required in approved categories; formal degrees/certificates are optional support. | Owner decides acceptable experience documentation; no evidence has been gathered. |
 | Independent evidence verification | Independent verification is required; no verifier is identified or appointed. | Owner decides verifier eligibility and appointment, and the conflict-of-interest procedure. |
 | Assessment assessor appointment | Pending; no person appointed. | Owner appoints a separate qualified independent assessor only after qualification and independence evidence is reviewed. |
