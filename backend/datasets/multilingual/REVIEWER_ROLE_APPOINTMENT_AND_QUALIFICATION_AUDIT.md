@@ -66,8 +66,11 @@ The following requirements are recorded in the owner decision register:
   covers Telugu-script, Romanized Telugu, and Telugu-English mixed examples,
   including naturalness, spelling, transliteration, ambiguity, and
   answer-key correctness. The owner has approved the minimum capability
-  dimensions and evidence approach listed below. The exact experience and
-  practical-sample criteria, independent verifier, appointment, access
+  dimensions, evidence approach, 20-example sample format, descriptive
+  rubric, example-preparation method, and fixed same-order set listed below.
+  The preparer and qualifications, exact validation procedure and
+  documentation, resolution of label disagreements, acceptable experience
+  evidence, independent verifier, appointment, access
   implementation, and review remain pending.
 - **Decision 12 — approved:** assessment reporting is descriptive only, with
   correct, incorrect, and disputed responses reported separately. There is
@@ -83,12 +86,15 @@ are not evidence that a person or safeguard exists operationally.
 
 ## Approved capability and evidence method; unresolved verification details
 
-The minimum language-capability dimensions and evidence approach below are
-owner-approved. The exact minimum duration or type of experience, practical
-sample size and format, sample preparation and scoring criteria, verifier
-identity, eligibility and appointment, conflict-of-interest procedure, and
-evidence storage, retention, and deletion remain unresolved. No person is
-appointed, and no evidence has been collected or verified.
+The minimum language-capability dimensions, experience requirement, practical
+sample format and response fields, descriptive evaluation rubric, and
+example-preparation method and fixed same-order set below are owner-approved.
+The preparer and qualifications, exact independent validation procedure and
+documentation, resolution of expected-label disagreements, whether a
+separate practice example is needed, verifier identity, eligibility and
+appointment, conflict-of-interest procedure, and evidence storage, retention,
+and deletion remain unresolved. No person is appointed, and no evidence has
+been collected or verified.
 
 ### Telugu-language reviewer: approved capability dimensions
 
@@ -102,18 +108,67 @@ appointed, and no evidence has been collected or verified.
 
 ### Approved evidence approach
 
-- Relevant Telugu-language experience is required. The minimum duration and
-  acceptable types of experience have not been decided.
+- Relevant Telugu-language experience is required, with an approved minimum
+  of one year. Accepted categories are Telugu-language teaching,
+  translation, editing or proofreading, or equivalent demonstrable
+  Telugu-language work. Formal employment is not mandatory; documented
+  equivalent experience may be considered. Acceptable experience evidence
+  remains undecided.
 - An independent practical language-sample review is required. It must cover
-  all five approved capability dimensions above. Sample size, format,
-  preparation, and scoring criteria remain undecided.
+  all five approved capability dimensions above. The approved format is 20
+  examples: 4 Telugu Unicode, 4 Romanized Telugu, 4 Telugu-English mixed,
+  4 English, and 4 ambiguous or difficult examples. For each, the approved
+  response fields are Example ID (`A01`–`A20`), language label
+  (`te`, `romanized_te`, `te_en`, `english`, or `unknown`), reasoning,
+  supporting evidence (such as relevant words, script features, language
+  patterns, or other evidence), and an ambiguity note (or an explicit
+  statement that no material ambiguity was identified). The note may address
+  uncertainty, alternative interpretations, transliteration variation,
+  mixed-language uncertainty, or insufficient context. Reviewers must not
+  guess when evidence is insufficient and must use `unknown` when the
+  evidence does not support reliable identification. No forced confidence
+  percentage or numerical confidence score is required. `unknown` is a
+  label, while `disputed` is an evaluation outcome.
+- The approved preparation method requires all 20 examples to be prepared
+  specifically for this qualification exercise, using naturally written
+  language rather than machine-translated sentences. A separately appointed
+  Telugu-language reviewer validates the Telugu Unicode, Romanized Telugu,
+  and Telugu-English mixed examples. A separately appointed qualified
+  independent assessor checks example suitability and expected language
+  labels. Revise or remove examples when an intended label is genuinely
+  ambiguous or cannot be reliably established. These are separate roles;
+  neither person is appointed, and example creation is not authorized by
+  recording this policy. Who prepares the examples and their qualifications,
+  exact validation procedures and documentation, and resolution of
+  expected-label disagreements remain undecided.
+- Both reviewers must receive exactly the same fixed set of 20 examples in
+  the same order. Do not select randomly or give different example sets.
+  Do not disclose the practical sample's expected language labels or answer
+  key to either of the two assessment participants. Preserve separate
+  submissions and prevent either participant from seeing the other's
+  answers. This approval does not authorize distribution or administration.
+- Whether a separate practice example is needed remains undecided.
+- The approved descriptive rubric has four dimensions: language
+  identification; reasoning and supporting evidence; ambiguity recognition
+  (including transliteration variation, mixed-language uncertainty, and
+  insufficient context); and appropriate use of `unknown` when evidence is
+  insufficient for reliable identification. Report item-level outcomes
+  separately as correct, incorrect, partially correct, or disputed.
+  Disagreements and unresolved interpretations remain disputed or
+  inconclusive until appropriately reviewed; do not force definitive answers
+  when evidence is insufficient.
+- There is no pass/fail threshold or overall professional proficiency
+  score. Do not claim that this limited sample establishes professional
+  translation certification or broad Telugu-language proficiency.
 - Formal Telugu-language degrees or certificates are optional supporting
   evidence, not mandatory.
 - Qualification evidence must be independently verified. The verifier's
   identity, eligibility, and appointment remain undecided.
 - The existing 17-item synthetic assessment must not be used as proof of
   professional Telugu proficiency or reviewer qualification. The practical
-  sample is separate from that assessment and its answer key.
+  sample is separate from that assessment and its answer key. Neither sample
+  establishes professional translation certification or broad language
+  proficiency.
 
 Self-report alone is not a substitute for the approved experience and
 independently reviewed practical evidence. Evidence storage, access,
@@ -207,9 +262,13 @@ granted:
    practical-sample requirement, optional status of formal credentials, and
    the assessor's still-undefined Telugu-language qualification standard.
 2. **Evidence of capability:** for the language reviewer, relevant
-   Telugu-language experience and an independent practical review covering
-   all five dimensions, with any optional credential used only as supporting
-   evidence. The specific experience and sample criteria remain undecided.
+   Telugu-language experience and an independent 20-example practical review
+   using the approved 4/4/4/4/4 distribution and required response tasks,
+   with any optional credential used only as supporting evidence. Acceptable
+   experience documentation, preparer qualifications, exact independent
+   validation procedure and documentation, and expected-label disagreement
+   resolution remain undecided. The approved rubric is descriptive; do not add a
+   pass/fail threshold or overall proficiency score.
    The owner must still approve evidence handling, retention, and deletion.
    Do not gather personal documents or qualification evidence in this phase.
 3. **Identity and appointment record:** owner-approved record of the
@@ -241,7 +300,8 @@ material. No independent verification has occurred.
 | Blocker | Current state | Needed before appointment, access, or administration |
 |---|---|---|
 | Telugu-language reviewer appointment | Pending; no person appointed. | Owner-approved selection and appointment process; documented appointment after qualification and conflict checks. |
-| Language-review evidence criteria | Relevant Telugu-language experience and an independent practical sample review are required; formal degrees/certificates are optional support. | Owner decides minimum experience duration/type and sample size, format, preparation, and scoring criteria. |
+| Practical sample preparation and administration | The 20-example distribution, five response fields, allowed language labels, four descriptive rubric dimensions, outcome categories, preparation method, and fixed same-order set are approved. | Identify the preparer and verify their qualifications; document the independent language-validation and assessor-suitability checks; resolve expected-label disagreements; and decide whether a separate practice example is needed. The practical sample's expected labels and answer key must remain undisclosed to both assessment participants; submissions must remain separate. No threshold or overall professional proficiency score is allowed. |
+| Language-review experience evidence | At least one year of relevant Telugu-language experience is required in approved categories; formal degrees/certificates are optional support. | Owner decides acceptable experience documentation; no evidence has been gathered. |
 | Independent evidence verification | Independent verification is required; no verifier is identified or appointed. | Owner decides verifier eligibility and appointment, and the conflict-of-interest procedure. |
 | Assessment assessor appointment | Pending; no person appointed. | Owner appoints a separate qualified independent assessor only after qualification and independence evidence is reviewed. |
 | Assessor qualification standard | Decision 11 requires Telugu-language qualifications but does not define the level or evidence; no mandatory professional credential is specified. | Owner defines and approves a proportionate standard; do not infer a degree, license, or certification requirement. |
@@ -254,8 +314,11 @@ material. No independent verification has occurred.
 
 These are recommendations, not decisions or implementation steps:
 
-1. Decide the required experience duration/type and practical-sample size,
-   format, preparation, and scoring criteria for the language reviewer.
+1. Identify and qualify the preparer; define and document the independent
+   language-validation and assessor-suitability checks; decide how
+   expected-label disagreements are resolved; and decide whether a separate
+   practice example is needed. Follow the approved fixed-set preparation
+   method without altering the rubric or adding a pass/fail threshold.
    Define the assessor's role-specific qualification criteria without
    imposing an unsupported professional credential.
 2. Approve verifier eligibility and appointment, and independence,

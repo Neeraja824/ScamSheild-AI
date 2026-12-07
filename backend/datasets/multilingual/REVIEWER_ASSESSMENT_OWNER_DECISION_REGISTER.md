@@ -133,17 +133,65 @@ ability to understand Telugu Unicode script, Romanized Telugu (including
 transliteration variation and ambiguity), Telugu-English mixed messages,
 and relevant English examples; and to review naturalness, spelling,
 transliteration, ambiguity, and whether expected language labels are
-supported by the text. This approval defines capability dimensions only. It
-also requires relevant Telugu-language experience and an independent
-practical language-sample review, with qualification evidence independently
-verified. Formal Telugu-language degrees or certificates are optional
-supporting evidence, not mandatory. The practical review must cover all five
-approved capability dimensions. The existing 17-item synthetic assessment
-must not be used as proof of professional Telugu proficiency or reviewer
-qualification. The minimum duration/type of experience, practical sample
-size and format, sample preparation and scoring criteria, verifier identity,
-eligibility and appointment, conflict-of-interest procedure, and evidence
-storage, retention, and deletion remain undecided.
+supported by the text. Separately, the owner has approved this evidence
+approach: at least one year of relevant Telugu-language experience, which
+may include Telugu-language teaching, translation, editing or proofreading,
+or equivalent demonstrable Telugu-language work. Formal employment is not
+mandatory; documented equivalent experience may be considered. An
+independent practical language-sample review is required, with qualification
+evidence independently verified. Formal Telugu-language degrees or
+certificates are optional supporting evidence, not mandatory. The practical
+review is an approved 20-example sample: 4 Telugu Unicode examples, 4
+Romanized Telugu examples, 4 Telugu-English mixed examples, 4 English
+examples, and 4 ambiguous or difficult examples. For each example, the
+reviewer must provide: Example ID (`A01`–`A20`); one language label from
+`te`, `romanized_te`, `te_en`, `english`, or `unknown`; reasoning for the
+label; supporting evidence such as relevant words, script features, or
+language patterns; and an ambiguity note describing uncertainty, alternative
+interpretations, transliteration variation, mixed-language uncertainty, or
+insufficient context. The reviewer may state that no material ambiguity was
+identified. Reviewers must not guess when evidence is insufficient and must
+use `unknown` as a language label when the evidence does not support reliable
+identification. No forced confidence percentage or numerical confidence
+score is required. `unknown` is a language label, not an evaluation outcome;
+`disputed` is an evaluation outcome, not a language label. This format
+demonstrates all five approved capability dimensions. The owner has approved
+this preparation method: prepare all 20 examples specifically for this
+qualification exercise and use naturally written language, not
+machine-translated sentences. A separately appointed Telugu-language
+reviewer must validate the Telugu Unicode, Romanized Telugu, and
+Telugu-English mixed examples. A separately appointed qualified independent
+assessor must check example suitability and expected language labels. Revise
+or remove examples when the intended language label is genuinely ambiguous
+or cannot be reliably established. The language reviewer and assessor are
+separate roles; this method approval appoints neither person and does not
+authorize creating the examples. The owner has also approved this
+fixed-set policy: both reviewers must receive exactly the same 20 examples
+in the same order. Do not select randomly or give the reviewers different
+example sets. Do not disclose the practical sample's expected language
+labels or answer key to either of the two assessment participants. Keep
+their submissions independent and prevent either participant from seeing
+the other's answers. The owner has also approved this descriptive evaluation
+rubric: language identification;
+reasoning and
+supporting language evidence; recognition of ambiguity, transliteration
+variation, mixed-language uncertainty, or insufficient context; and
+appropriate use of `unknown` when evidence is insufficient for reliable
+identification. Report item-level outcomes separately as correct, incorrect,
+partially correct, or disputed. Disagreements and unresolved interpretations
+remain disputed or inconclusive until appropriately reviewed; do not force a
+definitive answer when evidence is insufficient. There is no pass/fail
+threshold or overall professional proficiency score. The sample does not
+establish professional translation certification or broad Telugu-language
+proficiency and is distinct from the existing 17-item synthetic reviewer
+assessment.
+
+The preparer and their qualifications, exact independent validation
+procedure and documentation, resolution of expected-label disagreements,
+verifier identity, eligibility and appointment, conflict-of-interest
+procedure, evidence storage, retention, and deletion remain undecided.
+Whether a separate practice example is needed also remains undecided. The
+specific acceptable experience evidence remains undecided.
 
 The owner approves a narrow answer-key access exception for the separately
 appointed, qualified, independent Telugu-language reviewer, solely for this
