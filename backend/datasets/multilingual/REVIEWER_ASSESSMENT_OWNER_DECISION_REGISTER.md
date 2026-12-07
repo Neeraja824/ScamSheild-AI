@@ -184,14 +184,29 @@ definitive answer when evidence is insufficient. There is no pass/fail
 threshold or overall professional proficiency score. The sample does not
 establish professional translation certification or broad Telugu-language
 proficiency and is distinct from the existing 17-item synthetic reviewer
-assessment.
+assessment. The owner has approved this disagreement-resolution procedure
+for differences between the independent Telugu-language reviewer and the
+separate qualified independent assessor while validating these 20 examples:
+record each person's opinion and reasoning separately; do not force agreement
+or conceal disagreement; revise or remove any disputed example before
+assessment use; document the final disposition and its reasoning; and exclude
+an example from the assessment if the disagreement remains unresolved. This
+procedure does not change the fixed-set policy: both reviewers receive the
+same 20 examples in the same order.
 
 The preparer and their qualifications, exact independent validation
-procedure and documentation, resolution of expected-label disagreements,
-verifier identity, eligibility and appointment, conflict-of-interest
-procedure, evidence storage, retention, and deletion remain undecided.
-Whether a separate practice example is needed also remains undecided. The
-specific acceptable experience evidence remains undecided.
+procedure and documentation beyond the approved disagreement-resolution
+procedure, verifier identity, eligibility and appointment,
+conflict-of-interest procedure, evidence storage, retention, and deletion
+remain undecided. The owner has approved one separate practice example before
+the 20-example practical assessment: both reviewers receive the same single
+practice example, kept separate from the 20 scored examples. The expected
+answer and explanation may be disclosed for that practice example. Practice
+responses must not count as qualification evidence; the practice example is
+only to help reviewers understand the instructions and response format. This
+phase records the policy only; no practice example is drafted or distributed
+in this phase. The specific acceptable experience evidence remains
+undecided.
 
 The owner approves a narrow answer-key access exception for the separately
 appointed, qualified, independent Telugu-language reviewer, solely for this

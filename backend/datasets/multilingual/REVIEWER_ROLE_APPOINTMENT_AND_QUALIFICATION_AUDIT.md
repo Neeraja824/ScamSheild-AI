@@ -1,6 +1,6 @@
 # Reviewer Role Appointment and Qualification Audit
 
-**Phase:** 8.66
+**Phase:** 8.77
 
 **Audit date:** 2026-12-07
 
@@ -44,6 +44,53 @@ These documents are the evidence reviewed. No person-specific qualification,
 independence, conflict, appointment, or access evidence was collected or
 verified.
 
+### Phase 8.76 pre-edit baseline capture
+
+Immediately before this phase's edits, the repository was on branch `main`,
+up to date with `origin/main`, with a clean worktree. The complete `git
+status` output was:
+
+```text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+```
+
+| Target document | Baseline SHA-256 |
+|---|---|
+| [REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md](./REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md) | `31E11BFD74D1D66EF397F1A23F971FB061B6C04D082C86CDD19400ED3DC43842` |
+| [REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md](./REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md) | `088DD07573DDA6AE195F3CC1F2DCE2298DBB3625AD5F63E47BF068BC5D44805D` |
+| [REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md](./REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md) | `1A0B54FFF3FA2E13706BC9CF6D0B3192E7E1D063E676BCEF07DF28CAE21122ED` |
+
+### Phase 8.77 pre-edit baseline capture
+
+Immediately before this phase's edits, the repository was on branch `main`,
+up to date with `origin/main`. The complete `git status` output was:
+
+```text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   backend/datasets/multilingual/REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md
+        modified:   backend/datasets/multilingual/REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md
+        modified:   backend/datasets/multilingual/REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md
+
+no changes added to commit (use "git add" and/or "git commit -a")
+```
+
+`git status --short --untracked-files=all` listed the same three modified
+documents and no untracked files.
+
+| Target document | Baseline SHA-256 |
+|---|---|
+| [REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md](./REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md) | `A72326B298BD21158B51CD5D0C3A07F717E55757AE712225B31BA6CA88FF0C65` |
+| [REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md](./REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md) | `7EE9BB9F2C0997B848337FB6AA90C30D9C248DEFD846870BAF307A10A2A6BEB4` |
+| [REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md](./REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md) | `6050001EB1D27D8D6F82A5AB17AB7ECB57C81452954908DE7DA59087CBBADCCB` |
+
 ## Existing approved requirements
 
 The following requirements are recorded in the owner decision register:
@@ -67,10 +114,16 @@ The following requirements are recorded in the owner decision register:
   including naturalness, spelling, transliteration, ambiguity, and
   answer-key correctness. The owner has approved the minimum capability
   dimensions, evidence approach, 20-example sample format, descriptive
-  rubric, example-preparation method, and fixed same-order set listed below.
-  The preparer and qualifications, exact validation procedure and
-  documentation, resolution of label disagreements, acceptable experience
-  evidence, independent verifier, appointment, access
+  rubric, example-preparation method, fixed same-order set, and separate
+  practice-example policy listed below.
+  The owner-approved disagreement-resolution procedure requires separate
+  records of the Telugu-language reviewer's and assessor's opinions and
+  reasoning, no forced agreement or concealed disagreement, revision or
+  removal of a disputed example before assessment use, documentation of the
+  final disposition and reasoning, and exclusion of any example whose
+  disagreement remains unresolved. The preparer and qualifications, exact
+  validation procedure and documentation beyond this approved procedure,
+  acceptable experience evidence, independent verifier, appointment, access
   implementation, and review remain pending.
 - **Decision 12 — approved:** assessment reporting is descriptive only, with
   correct, incorrect, and disputed responses reported separately. There is
@@ -87,14 +140,14 @@ are not evidence that a person or safeguard exists operationally.
 ## Approved capability and evidence method; unresolved verification details
 
 The minimum language-capability dimensions, experience requirement, practical
-sample format and response fields, descriptive evaluation rubric, and
-example-preparation method and fixed same-order set below are owner-approved.
-The preparer and qualifications, exact independent validation procedure and
-documentation, resolution of expected-label disagreements, whether a
-separate practice example is needed, verifier identity, eligibility and
-appointment, conflict-of-interest procedure, and evidence storage, retention,
-and deletion remain unresolved. No person is appointed, and no evidence has
-been collected or verified.
+sample format and response fields, descriptive evaluation rubric,
+example-preparation method, fixed same-order set, disagreement-resolution
+procedure, and practice-example policy below are owner-approved. The preparer
+and qualifications, exact independent validation procedure and documentation
+beyond the approved disagreement-resolution procedure, verifier identity,
+eligibility and appointment, conflict-of-interest procedure, and evidence
+storage, retention, and deletion remain unresolved. No person is appointed,
+and no evidence has been collected or verified.
 
 ### Telugu-language reviewer: approved capability dimensions
 
@@ -138,16 +191,28 @@ been collected or verified.
   labels. Revise or remove examples when an intended label is genuinely
   ambiguous or cannot be reliably established. These are separate roles;
   neither person is appointed, and example creation is not authorized by
-  recording this policy. Who prepares the examples and their qualifications,
-  exact validation procedures and documentation, and resolution of
-  expected-label disagreements remain undecided.
+  recording this policy. For disagreement between the two reviewers, record
+  each opinion and reasoning separately, do not force agreement or conceal
+  disagreement, revise or remove any disputed example before assessment use,
+  document the final disposition and reasoning, and exclude an example if
+  disagreement remains unresolved. This does not change the fixed-set policy
+  below. Who prepares the examples and their qualifications, and exact
+  validation procedures and documentation beyond this approved
+  disagreement-resolution procedure remain undecided.
 - Both reviewers must receive exactly the same fixed set of 20 examples in
   the same order. Do not select randomly or give different example sets.
   Do not disclose the practical sample's expected language labels or answer
   key to either of the two assessment participants. Preserve separate
   submissions and prevent either participant from seeing the other's
   answers. This approval does not authorize distribution or administration.
-- Whether a separate practice example is needed remains undecided.
+- Before the practical assessment, the Telugu-language reviewer and the
+  separate qualified independent assessor must receive the same single
+  practice example. Keep it separate from the 20 scored examples. The
+  expected answer and explanation may be disclosed for this practice
+  example. Practice responses are not qualification evidence; the example is
+  only for understanding the instructions and response format. This policy
+  does not alter the fixed 20-example set. No practice example is created or
+  distributed in this phase.
 - The approved descriptive rubric has four dimensions: language
   identification; reasoning and supporting evidence; ambiguity recognition
   (including transliteration variation, mixed-language uncertainty, and
@@ -265,10 +330,13 @@ granted:
    Telugu-language experience and an independent 20-example practical review
    using the approved 4/4/4/4/4 distribution and required response tasks,
    with any optional credential used only as supporting evidence. Acceptable
-   experience documentation, preparer qualifications, exact independent
-   validation procedure and documentation, and expected-label disagreement
-   resolution remain undecided. The approved rubric is descriptive; do not add a
-   pass/fail threshold or overall proficiency score.
+   experience documentation, preparer qualifications, and exact independent
+   validation procedure and documentation beyond the approved
+   disagreement-resolution procedure remain undecided. Apply that procedure
+   by recording each role's opinion and reasoning separately, documenting the
+   final disposition and reasoning, and excluding unresolved examples. The
+   approved rubric is descriptive; do not add a pass/fail threshold or overall
+   proficiency score.
    The owner must still approve evidence handling, retention, and deletion.
    Do not gather personal documents or qualification evidence in this phase.
 3. **Identity and appointment record:** owner-approved record of the
@@ -300,7 +368,7 @@ material. No independent verification has occurred.
 | Blocker | Current state | Needed before appointment, access, or administration |
 |---|---|---|
 | Telugu-language reviewer appointment | Pending; no person appointed. | Owner-approved selection and appointment process; documented appointment after qualification and conflict checks. |
-| Practical sample preparation and administration | The 20-example distribution, five response fields, allowed language labels, four descriptive rubric dimensions, outcome categories, preparation method, and fixed same-order set are approved. | Identify the preparer and verify their qualifications; document the independent language-validation and assessor-suitability checks; resolve expected-label disagreements; and decide whether a separate practice example is needed. The practical sample's expected labels and answer key must remain undisclosed to both assessment participants; submissions must remain separate. No threshold or overall professional proficiency score is allowed. |
+| Practical sample preparation and administration | The 20-example distribution, five response fields, allowed language labels, four descriptive rubric dimensions, outcome categories, preparation method, fixed same-order set, disagreement-resolution procedure, and separate practice-example policy are approved. | Identify the preparer and verify their qualifications; document the independent language-validation and assessor-suitability checks and application of the approved procedure. Apply the practice-example policy without counting practice responses as qualification evidence. The practical sample's expected labels and answer key must remain undisclosed to both assessment participants; submissions must remain separate. No threshold or overall professional proficiency score is allowed. |
 | Language-review experience evidence | At least one year of relevant Telugu-language experience is required in approved categories; formal degrees/certificates are optional support. | Owner decides acceptable experience documentation; no evidence has been gathered. |
 | Independent evidence verification | Independent verification is required; no verifier is identified or appointed. | Owner decides verifier eligibility and appointment, and the conflict-of-interest procedure. |
 | Assessment assessor appointment | Pending; no person appointed. | Owner appoints a separate qualified independent assessor only after qualification and independence evidence is reviewed. |
@@ -315,10 +383,10 @@ material. No independent verification has occurred.
 These are recommendations, not decisions or implementation steps:
 
 1. Identify and qualify the preparer; define and document the independent
-   language-validation and assessor-suitability checks; decide how
-   expected-label disagreements are resolved; and decide whether a separate
-   practice example is needed. Follow the approved fixed-set preparation
-   method without altering the rubric or adding a pass/fail threshold.
+   language-validation and assessor-suitability checks; apply and document
+   the approved expected-label disagreement procedure. Follow the approved
+   fixed-set and separate practice-example policies without altering the
+   rubric or adding a pass/fail threshold.
    Define the assessor's role-specific qualification criteria without
    imposing an unsupported professional credential.
 2. Approve verifier eligibility and appointment, and independence,

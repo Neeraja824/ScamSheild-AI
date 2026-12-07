@@ -1,6 +1,6 @@
 # Synthetic Reviewer Assessment Administration Readiness Audit
 
-**Phase:** 8.59
+**Phase:** 8.77
 
 **Audit date:** 2026-12-07
 
@@ -30,6 +30,53 @@ documentation edits.
 | [EVALUATION_PILOT_OWNER_DECISION_REGISTER.md](./EVALUATION_PILOT_OWNER_DECISION_REGISTER.md) | `863AB5FB7698F1929220376B9B84575597D8CB8B9B58A0F62B67E87BDEC938D3` |
 | [EVALUATION_PILOT_AUTHORIZATION_GATE_AUDIT.md](./EVALUATION_PILOT_AUTHORIZATION_GATE_AUDIT.md) | `6CB330B7C81E74DA49176B9A10671311FB25C9DDB00621A9C9CD0B0E16B2303B` |
 | [EVALUATION_REVIEWER_WORKFLOW.md](./EVALUATION_REVIEWER_WORKFLOW.md) | `824E1B9D369B332CFD1F922B87E193B60EC499F9E208C66E0308CEF8703EFFAA` |
+
+### Phase 8.76 pre-edit baseline capture
+
+Immediately before this phase's edits, the repository was on branch `main`,
+up to date with `origin/main`, with a clean worktree. The complete `git
+status` output was:
+
+```text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+```
+
+| Target document | Baseline SHA-256 |
+|---|---|
+| [REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md](./REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md) | `31E11BFD74D1D66EF397F1A23F971FB061B6C04D082C86CDD19400ED3DC43842` |
+| [REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md](./REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md) | `088DD07573DDA6AE195F3CC1F2DCE2298DBB3625AD5F63E47BF068BC5D44805D` |
+| [REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md](./REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md) | `1A0B54FFF3FA2E13706BC9CF6D0B3192E7E1D063E676BCEF07DF28CAE21122ED` |
+
+### Phase 8.77 pre-edit baseline capture
+
+Immediately before this phase's edits, the repository was on branch `main`,
+up to date with `origin/main`. The complete `git status` output was:
+
+```text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   backend/datasets/multilingual/REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md
+        modified:   backend/datasets/multilingual/REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md
+        modified:   backend/datasets/multilingual/REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md
+
+no changes added to commit (use "git add" and/or "git commit -a")
+```
+
+`git status --short --untracked-files=all` listed the same three modified
+documents and no untracked files.
+
+| Target document | Baseline SHA-256 |
+|---|---|
+| [REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md](./REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md) | `A72326B298BD21158B51CD5D0C3A07F717E55757AE712225B31BA6CA88FF0C65` |
+| [REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md](./REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md) | `7EE9BB9F2C0997B848337FB6AA90C30D9C248DEFD846870BAF307A10A2A6BEB4` |
+| [REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md](./REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md) | `6050001EB1D27D8D6F82A5AB17AB7ECB57C81452954908DE7DA59087CBBADCCB` |
 
 Available evidence consists of the owner-confirmed decisions recorded in the
 [decision register](./REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md), the
@@ -80,7 +127,7 @@ implementation.
 | 2 | Assessment-specific agreement from both reviewers | **PENDING.** The pilot's general willingness record does not establish agreement to this assessment. |
 | 3 | Coordinator safeguards and role boundaries | **CONDITIONAL / PROPOSED WORKFLOW DOCUMENTED; OWNER APPROVAL, IMPLEMENTATION, AND VERIFICATION PENDING.** The owner conditionally agrees to coordinate; the protocol's detailed workflow remains proposed and requires owner approval. The coordinator is not the assessor and has no access to the answer key, identity mapping, or response contents. |
 | 4 | Independent assessor appointment and qualification verification | **PENDING.** A separate qualified independent assessor is required; identity, Telugu-language qualifications, independence, and conflicts have not been established or documented. |
-| 5 | Independent Telugu-language review | **APPROVED REQUIREMENT; APPOINTMENT, EVIDENCE VERIFICATION, REVIEW, IMPLEMENTATION, AND VERIFICATION PENDING.** The owner-approved minimum capability dimensions require task-relevant ability to understand Telugu Unicode script, Romanized Telugu (including transliteration variation and ambiguity), Telugu-English mixed messages, and relevant English examples; and to review naturalness, spelling, transliteration, ambiguity, and whether expected language labels are supported by the text. The approved evidence method requires at least one year of relevant Telugu-language experience, including Telugu-language teaching, translation, editing or proofreading, or equivalent demonstrable Telugu-language work. Formal employment is not mandatory; documented equivalent experience may be considered. An independent practical sample of 20 examples is approved: 4 Telugu Unicode, 4 Romanized Telugu, 4 Telugu-English mixed, 4 English, and 4 ambiguous or difficult examples. For each example, the approved response fields are Example ID (A01–A20), language label (`te`, `romanized_te`, `te_en`, `english`, or `unknown`), reasoning, supporting evidence, and an ambiguity note; the reviewer may explicitly state that no material ambiguity was identified. The ambiguity note may address uncertainty, alternative interpretations, transliteration variation, mixed-language uncertainty, or insufficient context. Reviewers must not guess when evidence is insufficient and must use `unknown` as a language label when available evidence does not support reliable identification. No forced confidence percentage or numerical confidence score is required; `unknown` is a language label, while `disputed` is an evaluation outcome. The approved descriptive rubric has four dimensions: language identification; reasoning and supporting evidence; ambiguity recognition (including transliteration variation, mixed-language uncertainty, and insufficient context); and appropriate use of `unknown` when evidence is insufficient for reliable identification. Report item-level outcomes separately as correct, incorrect, partially correct, or disputed. Disagreements and unresolved interpretations remain disputed or inconclusive until appropriately reviewed; do not force definitive answers when evidence is insufficient. There is no pass/fail threshold or overall professional proficiency score. The owner-approved preparation method requires examples to be prepared specifically for this qualification exercise, using naturally written language rather than machine-translated sentences. A separately appointed Telugu-language reviewer validates the Telugu Unicode, Romanized Telugu, and Telugu-English mixed examples. A separately appointed qualified independent assessor checks example suitability and expected language labels. Revise or remove examples when an intended label is genuinely ambiguous or cannot be reliably established. Both reviewers must receive exactly the same fixed set of 20 examples in the same order; do not select randomly or use different sets. Do not disclose the practical sample's expected labels or answer key to either of the two assessment participants. Preserve separate submissions so neither participant can see the other's answers. These are separate roles and no appointment is made by this policy. The sample is distinct from the existing 17-item synthetic assessment; neither establishes professional translation certification or broad Telugu-language proficiency. Qualification evidence must be independently verified. Formal Telugu-language degrees or certificates are optional supporting evidence, not mandatory. The preparer and qualifications, exact independent validation procedure and documentation, resolution of expected-label disagreements, need for a separate practice example, acceptable experience evidence, verifier identity/eligibility/appointment, conflict-of-interest procedure, and evidence storage/retention/deletion remain undecided. A narrow key-access exception is approved for this task only; it grants no access to R1/R2 responses, identity mapping, personal information, individual submissions, or unrelated administration records. No reviewer is appointed and no access control is implemented or verified. |
+| 5 | Independent Telugu-language review | **APPROVED REQUIREMENT; APPOINTMENT, EVIDENCE VERIFICATION, REVIEW, IMPLEMENTATION, AND VERIFICATION PENDING.** The owner-approved minimum capability dimensions require task-relevant ability to understand Telugu Unicode script, Romanized Telugu (including transliteration variation and ambiguity), Telugu-English mixed messages, and relevant English examples; and to review naturalness, spelling, transliteration, ambiguity, and whether expected language labels are supported by the text. The approved evidence method requires at least one year of relevant Telugu-language experience, including Telugu-language teaching, translation, editing or proofreading, or equivalent demonstrable Telugu-language work. Formal employment is not mandatory; documented equivalent experience may be considered. An independent practical sample of 20 examples is approved: 4 Telugu Unicode, 4 Romanized Telugu, 4 Telugu-English mixed, 4 English, and 4 ambiguous or difficult examples. For each example, the approved response fields are Example ID (A01–A20), language label (`te`, `romanized_te`, `te_en`, `english`, or `unknown`), reasoning, supporting evidence, and an ambiguity note; the reviewer may explicitly state that no material ambiguity was identified. The ambiguity note may address uncertainty, alternative interpretations, transliteration variation, mixed-language uncertainty, or insufficient context. Reviewers must not guess when evidence is insufficient and must use `unknown` as a language label when available evidence does not support reliable identification. No forced confidence percentage or numerical confidence score is required; `unknown` is a language label, while `disputed` is an evaluation outcome. The approved descriptive rubric has four dimensions: language identification; reasoning and supporting evidence; ambiguity recognition (including transliteration variation, mixed-language uncertainty, and insufficient context); and appropriate use of `unknown` when evidence is insufficient for reliable identification. Report item-level outcomes separately as correct, incorrect, partially correct, or disputed. Disagreements and unresolved interpretations remain disputed or inconclusive until appropriately reviewed; do not force definitive answers when evidence is insufficient. There is no pass/fail threshold or overall professional proficiency score. The owner-approved preparation method requires examples to be prepared specifically for this qualification exercise, using naturally written language rather than machine-translated sentences. A separately appointed Telugu-language reviewer validates the Telugu Unicode, Romanized Telugu, and Telugu-English mixed examples. A separately appointed qualified independent assessor checks example suitability and expected language labels. Revise or remove examples when an intended label is genuinely ambiguous or cannot be reliably established. For disagreements between these two roles, record each person's opinion and reasoning separately; do not force agreement or conceal disagreement; revise or remove any disputed example before assessment use; document the final disposition and reasoning; and exclude an example if disagreement remains unresolved. Before the practical assessment, the Telugu-language reviewer and separate qualified independent assessor must receive the same single practice example, kept separate from the 20 scored examples. The expected answer and explanation may be disclosed for that example. Practice responses must not count as qualification evidence; this example is only for understanding the instructions and response format. Both reviewers must receive exactly the same fixed set of 20 examples in the same order; do not select randomly or use different sets. Do not disclose the practical sample's expected labels or answer key to either of the two assessment participants. Preserve separate submissions so neither participant can see the other's answers. These are separate roles and no appointment is made by this policy. The sample is distinct from the existing 17-item synthetic assessment; neither establishes professional translation certification or broad Telugu-language proficiency. Qualification evidence must be independently verified. Formal Telugu-language degrees or certificates are optional supporting evidence, not mandatory. The preparer and qualifications, exact independent validation procedure and documentation beyond the approved disagreement-resolution procedure, acceptable experience evidence, verifier identity/eligibility/appointment, conflict-of-interest procedure, and evidence storage/retention/deletion remain undecided. A narrow key-access exception is approved for this task only; it grants no access to R1/R2 responses, identity mapping, personal information, individual submissions, or unrelated administration records. No reviewer is appointed and no access control is implemented or verified. |
 | 6 | Private-folder creation and access verification | **APPROVED LOCATION; SETUP PENDING.** `C:\ScamShield-Private-Evaluation` is the intended location. The folder must be created and security/access verified before use. No folder was created in this phase. |
 | 7 | Answer-key separation and access restrictions | **APPROVED POLICY; IMPLEMENTATION AND VERIFICATION PENDING.** The key is restricted to the independent assessor for evaluation after both submissions are locked and to a separately appointed, qualified, independent Telugu-language reviewer solely for Decision 13 review. The two assessment participants and coordinator must not access it. The language reviewer receives no R1/R2 responses, identity mapping, personal information, individual submissions, or unrelated administration records. File separation is not access control; actual permissions remain unverified. |
 | 8 | Separate submissions and response locking | **APPROVED PROCESS DESIGN; IMPLEMENTATION PENDING.** Separate submissions, completion timestamps, no post-submission edits, locked responses, and separately documented correction requests are required. No operational mechanism is evidenced. |
@@ -112,6 +159,17 @@ implementation.
 - The answer-key policy includes a narrow language-review exception. Neither
   that exception nor the assessor's separate access is implemented or
   independently verified; appointments remain pending.
+- The owner-approved disagreement-resolution procedure requires separate
+  opinions and reasoning, no forced agreement or concealment, revision or
+  removal of disputed examples before assessment use, documented final
+  dispositions and reasoning, and exclusion of unresolved examples. The
+  fixed set, its 20-example composition, preparation method, response fields,
+  and descriptive rubric are unchanged.
+- One separate practice example is approved for both reviewer roles. It must
+  remain outside the 20 scored examples; its expected answer and explanation
+  may be disclosed; practice responses are not qualification evidence; and
+  its only purpose is understanding instructions and response format. No
+  practice example was created or distributed in this phase.
 - Final administration authorization remains pending. The existing
   assessment/protocol materials do not claim the required independent
   Telugu-language review has occurred.
@@ -120,8 +178,9 @@ implementation.
   documents.
 
 No conflicting statement requiring a change to the assessment, answer key,
-protocol, or pilot documents was identified. Only the owner decision register
-and this readiness audit were updated.
+protocol, or pilot documents was identified. This phase updated only the
+owner decision register and the two directly related audits; the assessment,
+answer key, protocol, and separate pilot documents were not changed.
 
 ## Implemented safeguards versus approved in principle
 
