@@ -1,6 +1,6 @@
 # Synthetic Reviewer Assessment Owner Decision Register
 
-**Phase:** 8.78
+**Phase:** 8.79
 
 **Status:** Owner-confirmed decisions recorded. Synthetic assessment
 administration remains **NO-GO**.
@@ -197,8 +197,10 @@ same 20 examples in the same order.
 The preparer and their qualifications, exact independent validation
 procedure, operational use of the approved minimum per-example record fields,
 additional documentation beyond those fields, verifier identity, eligibility
-and appointment, conflict-of-interest procedure, evidence storage, retention,
-and deletion remain undecided. The owner has approved one separate practice
+and appointment, conflict-of-interest procedure, and validation evidence
+retention duration remain undecided. The owner has approved the evidence
+storage and access policy below; implementation and verification remain
+pending. The owner has approved one separate practice
 example before the 20-example practical assessment: both reviewers receive
 the same single practice example, kept separate from the 20 scored examples.
 The expected answer and explanation may be disclosed for that practice
@@ -223,6 +225,23 @@ administration records; the two assessment participants must not receive
 the key. This role is separate from the independent assessment assessor; no
 person is assumed to hold both roles. Appointment, access implementation,
 qualification verification, and the review itself remain pending.
+
+### Decision 13 — APPROVED POLICY; IMPLEMENTATION PENDING: Validation evidence storage and access
+
+The intended private local folder for practical language-sample qualification
+validation evidence is `C:\ScamShield-Private-Evaluation`. Evidence must not
+be stored in OneDrive, GitHub, public sharing locations, or cloud-synchronized
+storage. Access is restricted to the Data Steward and a separately authorized
+independent assessor. The independent Telugu-language reviewer may access
+only the records strictly necessary for language validation. Do not include
+unnecessary personal identity details. Delete validation evidence after its
+approved purpose and any authorized review/correction process are complete;
+retain only minimal, non-identifying evidence that deletion occurred.
+
+The retention duration remains undecided. This approval is policy only: the
+folder's existence and access controls have not been verified. It does not
+authorize folder creation, permissions changes, access grants, appointments,
+evidence collection, or assessment administration.
 
 ### Decision 14 — APPROVED CONDITIONALLY: Use of the 17-item assessment
 

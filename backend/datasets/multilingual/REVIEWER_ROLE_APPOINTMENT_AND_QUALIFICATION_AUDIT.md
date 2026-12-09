@@ -1,8 +1,8 @@
 # Reviewer Role Appointment and Qualification Audit
 
-**Phase:** 8.78
+**Phase:** 8.79
 
-**Audit date:** 2026-12-07
+**Audit date:** 2026-12-09
 
 **Status:** Documentation and audit only. No person is appointed or identified.
 
@@ -110,6 +110,26 @@ nothing to commit, working tree clean
 | [REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md](./REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md) | `B5215C024DA470C11159F34FF981771907781D3EBAD70EB12C584BDC70B0AF5A` |
 | [REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md](./REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md) | `8DB6FCE9375C47AD32DFBE43F6406726111EEBE0E786E116E11644B6C32A81DC` |
 
+### Phase 8.79 pre-edit baseline capture
+
+Immediately before this phase's edits, the repository was on branch `main`,
+up to date with `origin/main`. The complete `git status` output was:
+
+```text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+```
+
+`git status --porcelain=v1 --untracked-files=all` was empty.
+
+| Target document | Baseline SHA-256 |
+|---|---|
+| [REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md](./REVIEWER_ASSESSMENT_OWNER_DECISION_REGISTER.md) | `0CC97C846DCCDF6E82DA1CF47CBA1A5A7A02934DBA1A2A1D7894D2B480E72EA6` |
+| [REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md](./REVIEWER_ROLE_APPOINTMENT_AND_QUALIFICATION_AUDIT.md) | `8E65E114DC5CAEC91CA91C8192BABE19907BCD1D6CE7A41BD04B4B03704504C9` |
+| [REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md](./REVIEWER_ASSESSMENT_ADMINISTRATION_READINESS_AUDIT.md) | `EEBAC809F0371E66B5B1D3710B20ECE55A7F2DA77DACB8857C19951EFA819FDB` |
+
 ## Existing approved requirements
 
 The following requirements are recorded in the owner decision register:
@@ -158,7 +178,7 @@ also records that appointment, qualification verification, access controls,
 and independent verification are pending. Its approved-policy statements
 are not evidence that a person or safeguard exists operationally.
 
-## Approved capability and evidence method; unresolved verification details
+## Approved capability and evidence policy; unresolved verification details
 
 The minimum language-capability dimensions, experience requirement, practical
 sample format and response fields, descriptive evaluation rubric,
@@ -167,9 +187,11 @@ procedure, practice-example policy, and minimum validation record fields
 below are owner-approved. The preparer and qualifications, exact independent
 validation procedure, operational use of the approved fields, any additional
 documentation beyond those fields, verifier identity, eligibility and
-appointment, conflict-of-interest procedure, and evidence storage, retention,
-and deletion remain unresolved. No person is appointed, and no evidence has
-been collected or verified.
+appointment, and conflict-of-interest procedure remain unresolved. The
+Decision 13 validation evidence storage/access and deletion policy is
+approved, but its safeguards are not implemented or verified; the retention
+duration remains undecided. No person is appointed, and no evidence has been
+collected or verified.
 
 ### Telugu-language reviewer: approved capability dimensions
 
@@ -266,9 +288,22 @@ been collected or verified.
   proficiency.
 
 Self-report alone is not a substitute for the approved experience and
-independently reviewed practical evidence. Evidence storage, access,
-retention, and deletion requirements remain undecided. No evidence is being
-requested or collected.
+independently reviewed practical evidence. The owner has approved the
+validation evidence storage/access policy and deletion approach: use the
+intended private local folder `C:\ScamShield-Private-Evaluation`, do not use
+OneDrive, GitHub, public sharing, or cloud-synchronized storage, restrict
+access to the Data Steward and a separately authorized independent assessor,
+and limit the independent Telugu-language reviewer to records strictly
+necessary for language validation. Do not include unnecessary personal
+identity details; delete evidence after its approved purpose and any
+authorized review/correction process are complete, retaining only minimal,
+non-identifying deletion evidence. The retention duration remains undecided.
+The folder and access controls have not been verified; this policy does not
+authorize folder creation, permissions changes, access grants, appointments,
+or evidence collection. No Data Steward or assessor is appointed by this
+policy; the Data Steward role here is not presumed to be the Data Steward for
+the separate genuine-message pilot. No evidence is being requested or
+collected.
 
 **Independence remains a separate requirement:** Decision 13 requires an
 independent reviewer. Proposed checks such as confirming the reviewer is not
@@ -368,7 +403,8 @@ granted:
    reasoning, and excluding unresolved examples. The approved rubric is
    descriptive; do not add a pass/fail threshold or overall proficiency
    score.
-   The owner must still approve evidence handling, retention, and deletion.
+   The approved evidence storage/access and deletion policy applies; its
+   safeguards remain unimplemented and the retention duration is undecided.
    Do not gather personal documents or qualification evidence in this phase.
 3. **Identity and appointment record:** owner-approved record of the
    selected person, role, scope, effective date, and any conditions. No
@@ -405,7 +441,7 @@ material. No independent verification has occurred.
 | Assessment assessor appointment | Pending; no person appointed. | Owner appoints a separate qualified independent assessor only after qualification and independence evidence is reviewed. |
 | Assessor qualification standard | Decision 11 requires Telugu-language qualifications but does not define the level or evidence; no mandatory professional credential is specified. | Owner defines and approves a proportionate standard; do not infer a degree, license, or certification requirement. |
 | Conflict and role-combination rules | The conflict-of-interest procedure remains undecided. | Owner decides disclosures, recusal/mitigation, decision authority, documentation, and whether any one person may hold more than one role. |
-| Evidence privacy and retention | Evidence storage, access, retention, and deletion rules remain undecided. | Owner approves minimal evidence handling, access, retention period, and deletion process before any evidence is gathered. |
+| Evidence privacy and retention | **POLICY APPROVED; IMPLEMENTATION PENDING.** The intended private local location, prohibited cloud/public locations, restricted access, data minimization, and deletion approach are approved. The retention duration remains undecided; no folder or access controls are verified. | Do not create the folder, change permissions, grant access, or gather evidence under this policy record alone. Obtain any required separate authorization, implement and independently verify approved controls, and resolve the retention duration before evidence is collected. |
 | Confidentiality and access enforcement | Policy is approved, but no appointment, access grant, technical control, or independent access test is evidenced. | Approve role-specific terms, implement least privilege only after appointment, and independently verify effective permissions before access. |
 | Other mandatory readiness gates | Decision 2 final administration authorization and Decision 4 participant-specific agreement remain pending; the readiness audit lists further implementation and verification requirements. | Complete every applicable safeguard and obtain separate explicit final owner authorization. Appointment alone cannot satisfy Decision 17. |
 
