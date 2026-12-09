@@ -212,6 +212,23 @@ period and accountable role, plus evidence that the procedure is executable.
 |---|---|---|---|---|
 | **PARTIAL:** Original messages must be deleted within 30 days after evaluation completes; only necessary anonymized evaluation results may be retained. The consent-record retention duration remains pending. | Project owner / Data Steward | Phase 8.46 confirmed owner decisions | PENDING | YES |
 
+#### Phase 8.80 separate approval: qualification-validation evidence retention
+
+This approval applies only to practical language-sample qualification
+validation evidence, not genuine-message samples or pilot consent records.
+Delete validation evidence no later than 14 calendar days after the approved
+validation purpose and any authorized review, correction, or withdrawal
+process are complete. Count from completion of that purpose and process, not
+from the evidence creation date. Any necessary temporary copies follow the
+same deletion deadline. Retain only minimal, non-identifying evidence that
+deletion occurred, and do not retain unnecessary reviewer identity details.
+
+This separate approval does not change the 30-day original-message deletion
+rule above or resolve the pending consent-record retention duration. It does
+not authorize folder creation, permissions changes, access grants,
+appointments, reviewer contact, evidence collection, or assessment
+administration. Genuine-message collection remains NO-GO.
+
 ### 7. Data steward appointment
 
 **Why required:** A named accountable role is needed to enforce consent,
