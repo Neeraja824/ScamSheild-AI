@@ -1,18 +1,43 @@
 import json
+import sqlite3
+import uuid
+
 import pytest
 from fastapi.testclient import TestClient
 
 import main
 import scan_history
 
+USER_A = "11111111-1111-4111-8111-111111111111"
+USER_B = "22222222-2222-4222-8222-222222222222"
+
 
 @pytest.fixture
-def client(tmp_path, monkeypatch) -> TestClient:
+def client(tmp_path, monkeypatch, supabase_token_factory) -> TestClient:
     database_path = tmp_path / "scan-history.sqlite3"
     monkeypatch.setenv("SCAMSHIELD_HISTORY_DB_PATH", str(database_path))
     scan_history.initialize_database()
+    headers = {"Authorization": f"Bearer {supabase_token_factory(USER_A)}"}
+    with TestClient(main.app, headers=headers) as test_client:
+        yield test_client
+
+
+@pytest.fixture
+def anonymous_client(client) -> TestClient:
     with TestClient(main.app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def user_client_factory(supabase_token_factory):
+    def create_client(user_id: str) -> TestClient:
+        token = supabase_token_factory(user_id)
+        return TestClient(
+            main.app,
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    return create_client
 
 
 def _mock_prediction(monkeypatch, label: str = "spam") -> None:
@@ -158,6 +183,7 @@ def test_dashboard_summary_reports_counts_and_recent_scans(
 
 def test_database_records_persist_across_connections(client: TestClient) -> None:
     inserted = scan_history.insert_scan(
+        owner_id=USER_A,
         scan_type="message",
         risk_level="unconfirmed",
         predicted_class="legitimate",
@@ -168,7 +194,7 @@ def test_database_records_persist_across_connections(client: TestClient) -> None
         details={"character_count": 22},
     )
 
-    retrieved = scan_history.get_scan(inserted["scan_id"])
+    retrieved = scan_history.get_scan(USER_A, inserted["scan_id"])
     assert retrieved == inserted
     assert retrieved["timestamp"].endswith("Z")
 
@@ -181,6 +207,7 @@ def test_history_filter_and_pagination_validation(client: TestClient) -> None:
 
 def test_each_scan_record_gets_a_unique_id(client: TestClient) -> None:
     first = scan_history.insert_scan(
+        owner_id=USER_A,
         scan_type="url",
         risk_level="unverified",
         explanation="No checked patterns found; the URL remains unverified.",
@@ -188,6 +215,7 @@ def test_each_scan_record_gets_a_unique_id(client: TestClient) -> None:
         recommendations=[],
     )
     second = scan_history.insert_scan(
+        owner_id=USER_A,
         scan_type="url",
         risk_level="unverified",
         explanation="No checked patterns found; the URL remains unverified.",
@@ -196,3 +224,122 @@ def test_each_scan_record_gets_a_unique_id(client: TestClient) -> None:
     )
 
     assert first["scan_id"] != second["scan_id"]
+
+
+def test_anonymous_analyses_work_without_saving_history(
+    anonymous_client: TestClient,
+    client: TestClient,
+    monkeypatch,
+) -> None:
+    _mock_prediction(monkeypatch)
+
+    message_response = anonymous_client.post(
+        "/api/analyze-message",
+        json={"message": "A message that should not be retained."},
+    )
+    screenshot_response = anonymous_client.post(
+        "/api/analyze-screenshot",
+        json={"extracted_text": "Anonymous OCR text."},
+    )
+    url_response = anonymous_client.post(
+        "/api/analyze-url",
+        json={"url": "https://anonymous.example"},
+    )
+
+    assert message_response.status_code == 200
+    assert screenshot_response.status_code == 200
+    assert url_response.status_code == 200
+    assert client.get("/api/scan-history").json()["total"] == 0
+
+
+def test_history_routes_require_authentication_and_cannot_be_cleared_anonymously(
+    client: TestClient,
+    anonymous_client: TestClient,
+    monkeypatch,
+) -> None:
+    _mock_prediction(monkeypatch)
+    client.post("/api/analyze-message", json={"message": "A saved user scan."})
+    scan_id = client.get("/api/scan-history").json()["items"][0]["scan_id"]
+
+    assert anonymous_client.get("/api/scan-history").status_code == 401
+    assert anonymous_client.get(f"/api/scan-history/{scan_id}").status_code == 401
+    assert anonymous_client.get("/api/dashboard/summary").status_code == 401
+    assert anonymous_client.delete("/api/scan-history").status_code == 401
+    assert client.get("/api/scan-history").json()["total"] == 1
+
+
+def test_users_can_only_read_and_delete_their_own_history(
+    client: TestClient,
+    user_client_factory,
+    monkeypatch,
+) -> None:
+    _mock_prediction(monkeypatch)
+    client.post("/api/analyze-message", json={"message": "User A scan."})
+    user_a_scan_id = client.get("/api/scan-history").json()["items"][0]["scan_id"]
+
+    with user_client_factory(USER_B) as user_b:
+        user_b.post("/api/analyze-url", json={"url": "https://user-b.example"})
+
+        user_b_history = user_b.get("/api/scan-history").json()
+        assert user_b_history["total"] == 1
+        user_b_scan_id = user_b_history["items"][0]["scan_id"]
+        assert user_b.get(f"/api/scan-history/{user_a_scan_id}").status_code == 404
+        assert user_b.get("/api/dashboard/summary").json()["total_scans"] == 1
+        assert user_b.delete("/api/scan-history").json()["deleted_count"] == 1
+        assert user_b.get("/api/scan-history").json()["total"] == 0
+        assert user_b.get(f"/api/scan-history/{user_b_scan_id}").status_code == 404
+
+    assert client.get("/api/scan-history").json()["total"] == 1
+    assert client.get(f"/api/scan-history/{user_a_scan_id}").status_code == 200
+
+
+def test_legacy_rows_remain_unassigned_and_inaccessible(
+    tmp_path,
+    monkeypatch,
+    supabase_token_factory,
+) -> None:
+    legacy_scan_id = str(uuid.uuid4())
+    database_path = tmp_path / "legacy-scan-history.sqlite3"
+    monkeypatch.setenv("SCAMSHIELD_HISTORY_DB_PATH", str(database_path))
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            """
+            CREATE TABLE scan_history (
+                scan_id TEXT PRIMARY KEY,
+                scan_type TEXT NOT NULL,
+                timestamp TEXT NOT NULL,
+                risk_level TEXT NOT NULL,
+                predicted_class TEXT,
+                model_confidence REAL,
+                warning_signs TEXT NOT NULL,
+                risk_indicators TEXT NOT NULL,
+                recommendations TEXT NOT NULL,
+                explanation TEXT NOT NULL,
+                details TEXT NOT NULL
+            )
+            """
+        )
+        connection.execute(
+            """
+            INSERT INTO scan_history VALUES (?, 'message', '2026-01-01T00:00:00Z',
+                'unconfirmed', NULL, NULL, '[]', '[]', '[]', 'legacy', '{}')
+            """,
+            (legacy_scan_id,),
+        )
+
+    scan_history.initialize_database()
+
+    token = supabase_token_factory(USER_A)
+    with TestClient(
+        main.app,
+        headers={"Authorization": f"Bearer {token}"},
+    ) as client:
+        assert client.get("/api/scan-history").json()["total"] == 0
+        assert client.get(f"/api/scan-history/{legacy_scan_id}").status_code == 404
+        assert client.delete("/api/scan-history").json()["deleted_count"] == 0
+    with sqlite3.connect(scan_history.get_database_path()) as connection:
+        row = connection.execute(
+            "SELECT owner_id, explanation FROM scan_history WHERE scan_id = ?",
+            (legacy_scan_id,),
+        ).fetchone()
+    assert row == (None, "legacy")

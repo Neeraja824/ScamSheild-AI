@@ -36,6 +36,7 @@ def _initialize_schema(connection: sqlite3.Connection) -> None:
         """
         CREATE TABLE IF NOT EXISTS scan_history (
             scan_id TEXT PRIMARY KEY,
+            owner_id TEXT,
             scan_type TEXT NOT NULL CHECK (scan_type IN ('message', 'url', 'screenshot')),
             timestamp TEXT NOT NULL,
             risk_level TEXT NOT NULL CHECK (
@@ -51,6 +52,11 @@ def _initialize_schema(connection: sqlite3.Connection) -> None:
         )
         """
     )
+    columns = {
+        row["name"] for row in connection.execute("PRAGMA table_info(scan_history)")
+    }
+    if "owner_id" not in columns:
+        connection.execute("ALTER TABLE scan_history ADD COLUMN owner_id TEXT")
     connection.execute(
         "CREATE INDEX IF NOT EXISTS idx_scan_history_timestamp "
         "ON scan_history(timestamp DESC)"
@@ -58,6 +64,10 @@ def _initialize_schema(connection: sqlite3.Connection) -> None:
     connection.execute(
         "CREATE INDEX IF NOT EXISTS idx_scan_history_type_timestamp "
         "ON scan_history(scan_type, timestamp DESC)"
+    )
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_scan_history_owner_timestamp "
+        "ON scan_history(owner_id, timestamp DESC)"
     )
 
 
@@ -104,6 +114,7 @@ def _record_from_row(row: sqlite3.Row) -> dict[str, Any]:
 
 def insert_scan(
     *,
+    owner_id: str,
     scan_type: ScanType,
     risk_level: str,
     explanation: str,
@@ -123,6 +134,7 @@ def insert_scan(
     timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     values = (
         scan_id,
+        owner_id,
         scan_type,
         timestamp,
         risk_level,
@@ -138,10 +150,10 @@ def insert_scan(
         connection.execute(
             """
             INSERT INTO scan_history (
-                scan_id, scan_type, timestamp, risk_level, predicted_class,
+                scan_id, owner_id, scan_type, timestamp, risk_level, predicted_class,
                 model_confidence, warning_signs, risk_indicators,
                 recommendations, explanation, details
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             values,
         )
@@ -169,6 +181,7 @@ def _summary_from_row(row: sqlite3.Row) -> dict[str, Any]:
 
 def list_scans(
     *,
+    owner_id: str,
     limit: int,
     offset: int,
     scan_type: ScanType | None = None,
@@ -177,78 +190,91 @@ def list_scans(
     with _connection() as connection:
         if scan_type is None:
             total = connection.execute(
-                "SELECT COUNT(*) FROM scan_history"
+                "SELECT COUNT(*) FROM scan_history WHERE owner_id = ?",
+                (owner_id,),
             ).fetchone()[0]
             rows = connection.execute(
                 """
                 SELECT scan_id, scan_type, timestamp, risk_level, predicted_class,
                        model_confidence, warning_signs, risk_indicators
                 FROM scan_history
+                WHERE owner_id = ?
                 ORDER BY timestamp DESC, rowid DESC
                 LIMIT ? OFFSET ?
                 """,
-                (limit, offset),
+                (owner_id, limit, offset),
             ).fetchall()
         else:
             total = connection.execute(
-                "SELECT COUNT(*) FROM scan_history WHERE scan_type = ?",
-                (scan_type,),
+                "SELECT COUNT(*) FROM scan_history WHERE owner_id = ? AND scan_type = ?",
+                (owner_id, scan_type),
             ).fetchone()[0]
             rows = connection.execute(
                 """
                 SELECT scan_id, scan_type, timestamp, risk_level, predicted_class,
                        model_confidence, warning_signs, risk_indicators
                 FROM scan_history
-                WHERE scan_type = ?
+                WHERE owner_id = ? AND scan_type = ?
                 ORDER BY timestamp DESC, rowid DESC
                 LIMIT ? OFFSET ?
                 """,
-                (scan_type, limit, offset),
+                (owner_id, scan_type, limit, offset),
             ).fetchall()
     return {"total": total, "items": [_summary_from_row(row) for row in rows]}
 
 
-def get_scan(scan_id: str) -> dict[str, Any] | None:
+def get_scan(owner_id: str, scan_id: str) -> dict[str, Any] | None:
     with _connection() as connection:
         row = connection.execute(
-            "SELECT * FROM scan_history WHERE scan_id = ?",
-            (scan_id,),
+            "SELECT * FROM scan_history WHERE owner_id = ? AND scan_id = ?",
+            (owner_id, scan_id),
         ).fetchone()
     return _record_from_row(row) if row is not None else None
 
 
-def delete_all_scans() -> int:
+def delete_all_scans(owner_id: str) -> int:
     with _connection() as connection:
         deleted_count = connection.execute(
-            "SELECT COUNT(*) FROM scan_history"
+            "SELECT COUNT(*) FROM scan_history WHERE owner_id = ?",
+            (owner_id,),
         ).fetchone()[0]
-        connection.execute("DELETE FROM scan_history")
+        connection.execute(
+            "DELETE FROM scan_history WHERE owner_id = ?",
+            (owner_id,),
+        )
     return deleted_count
 
 
-def dashboard_summary(*, recent_limit: int = 5) -> dict[str, Any]:
+def dashboard_summary(*, owner_id: str, recent_limit: int = 5) -> dict[str, Any]:
     with _connection() as connection:
         total_scans = connection.execute(
-            "SELECT COUNT(*) FROM scan_history"
+            "SELECT COUNT(*) FROM scan_history WHERE owner_id = ?",
+            (owner_id,),
         ).fetchone()[0]
         scan_type_rows = connection.execute(
-            "SELECT scan_type, COUNT(*) AS count FROM scan_history GROUP BY scan_type"
+            "SELECT scan_type, COUNT(*) AS count FROM scan_history "
+            "WHERE owner_id = ? GROUP BY scan_type",
+            (owner_id,),
         ).fetchall()
         risk_rows = connection.execute(
-            "SELECT risk_level, COUNT(*) AS count FROM scan_history GROUP BY risk_level"
+            "SELECT risk_level, COUNT(*) AS count FROM scan_history "
+            "WHERE owner_id = ? GROUP BY risk_level",
+            (owner_id,),
         ).fetchall()
         latest_scan_at = connection.execute(
-            "SELECT MAX(timestamp) FROM scan_history"
+            "SELECT MAX(timestamp) FROM scan_history WHERE owner_id = ?",
+            (owner_id,),
         ).fetchone()[0]
         recent_rows = connection.execute(
             """
             SELECT scan_id, scan_type, timestamp, risk_level, predicted_class,
                    model_confidence, warning_signs, risk_indicators
             FROM scan_history
+            WHERE owner_id = ?
             ORDER BY timestamp DESC, rowid DESC
             LIMIT ?
             """,
-            (recent_limit,),
+            (owner_id, recent_limit),
         ).fetchall()
 
     scan_type_counts = {scan_type: 0 for scan_type in _SCAN_TYPES}

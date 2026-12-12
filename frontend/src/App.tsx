@@ -1,4 +1,6 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import type { Session } from '@supabase/supabase-js'
+import { supabase, supabaseConfigured } from './supabase'
 import './App.css'
 
 const MAX_MESSAGE_LENGTH = 2000
@@ -6,9 +8,33 @@ const MAX_EXTRACTED_MESSAGE_LENGTH = 5000
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
 const SCAN_HISTORY_PAGE_SIZE = 8
 const CURRENT_YEAR = new Date().getFullYear()
-const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000')
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '')
+)
   .trim()
   .replace(/\/+$/, '')
+
+function backendUrl(path: string): string {
+  if (!API_BASE_URL) {
+    throw new Error('The backend URL is not configured. Set VITE_API_URL and rebuild the frontend.')
+  }
+  return `${API_BASE_URL}${path}`
+}
+
+async function getAuthHeaders(): Promise<Record<string, string>> {
+  if (!supabase) {
+    return {}
+  }
+
+  const { data, error } = await supabase.auth.getSession()
+  if (error) {
+    throw new Error('Could not read the current sign-in session.')
+  }
+  return data.session
+    ? { Authorization: `Bearer ${data.session.access_token}` }
+    : {}
+}
 
 const IMAGE_MIME_TYPES: Record<string, string> = {
   png: 'image/png',
@@ -274,11 +300,16 @@ async function requestMessageAnalysisAt(
   path: string,
   payload: { message: string } | { extracted_text: string },
 ): Promise<AnalyzeMessageResponse> {
+  const url = backendUrl(path)
   let response: Response
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(await getAuthHeaders()),
+  }
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(payload),
     })
   } catch {
@@ -313,9 +344,16 @@ async function requestMessageAnalysisAt(
 }
 
 async function requestJson(path: string, fallbackMessage: string, init?: RequestInit): Promise<unknown> {
+  const url = backendUrl(path)
   let response: Response
+  const headers = new Headers(init?.headers)
+  for (const [name, value] of Object.entries(await getAuthHeaders())) {
+    if (!headers.has(name)) {
+      headers.set(name, value)
+    }
+  }
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, init)
+    response = await fetch(url, { ...init, headers })
   } catch {
     throw new Error('Could not reach the ScamShield AI backend. Check that the API is running and try again.')
   }
@@ -588,6 +626,12 @@ function App() {
   const [isExtracting, setIsExtracting] = useState(false)
   const [isAnalyzingScreenshot, setIsAnalyzingScreenshot] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [session, setSession] = useState<Session | null>(null)
+  const [authLoading, setAuthLoading] = useState(supabaseConfigured)
+  const [authEmail, setAuthEmail] = useState('')
+  const [authRequestLoading, setAuthRequestLoading] = useState(false)
+  const [authMessage, setAuthMessage] = useState('')
+  const [authError, setAuthError] = useState('')
   const [history, setHistory] = useState<ScanHistoryResponse | null>(null)
   const [historyOffset, setHistoryOffset] = useState(0)
   const [historyLoading, setHistoryLoading] = useState(true)
@@ -601,6 +645,65 @@ function App() {
   const [selectedScan, setSelectedScan] = useState<ScanHistoryRecord | null>(null)
   const [isLoadingScanDetails, setIsLoadingScanDetails] = useState(false)
   const [scanDetailsError, setScanDetailsError] = useState('')
+  const currentUserId = useRef<string | null>(null)
+  const sessionUserId = session?.user.id
+
+  useEffect(() => {
+    let active = true
+    if (!supabase) {
+      return
+    }
+
+    function updateSession(nextSession: Session | null) {
+      const nextUserId = nextSession?.user.id ?? null
+      if (currentUserId.current !== nextUserId) {
+        currentUserId.current = nextUserId
+        setHistory(null)
+        setHistoryError('')
+        setHistoryLoading(nextUserId !== null)
+        setDashboardSummary(null)
+        setDashboardError('')
+        setDashboardLoading(nextUserId !== null)
+        setSelectedScanId(null)
+        setSelectedScan(null)
+      }
+      setSession(nextSession)
+      setAuthLoading(false)
+    }
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (active) {
+        updateSession(nextSession)
+      }
+    })
+
+    void supabase.auth
+      .getSession()
+      .then(({ data, error: sessionError }) => {
+        if (!active) {
+          return
+        }
+        if (sessionError) {
+          setAuthError('Could not restore your sign-in session. Please try again.')
+          setAuthLoading(false)
+        } else {
+          updateSession(data.session)
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setAuthError('Could not restore your sign-in session. Please try again.')
+          setAuthLoading(false)
+        }
+      })
+
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [])
 
   async function loadHistoryPage(offset: number) {
     setHistoryLoading(true)
@@ -638,6 +741,14 @@ function App() {
   }
 
   useEffect(() => {
+    if (authLoading) {
+      return
+    }
+
+    if (!sessionUserId) {
+      return
+    }
+
     let active = true
     void requestScanHistory(0)
       .then((response) => {
@@ -687,7 +798,7 @@ function App() {
     return () => {
       active = false
     }
-  }, [])
+  }, [authLoading, sessionUserId])
 
   useEffect(() => {
     return () => {
@@ -698,7 +809,50 @@ function App() {
   }, [screenshotPreview])
 
   async function refreshHistoryAfterScan() {
+    if (!session) {
+      return
+    }
     await Promise.all([loadHistoryPage(0), loadDashboard()])
+  }
+
+  async function handleEmailSignIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!supabase) {
+      setAuthError('Supabase sign-in is not configured for this deployment.')
+      return
+    }
+
+    setAuthRequestLoading(true)
+    setAuthError('')
+    setAuthMessage('')
+    try {
+      const { error: signInError } = await supabase.auth.signInWithOtp({
+        email: authEmail.trim(),
+        options: {
+          emailRedirectTo: `${window.location.origin}${window.location.pathname}`,
+        },
+      })
+      if (signInError) {
+        throw signInError
+      }
+      setAuthMessage('If this email can sign in, a secure link will arrive shortly.')
+    } catch {
+      setAuthError('Could not send a sign-in link. Check the email and try again.')
+    } finally {
+      setAuthRequestLoading(false)
+    }
+  }
+
+  async function handleSignOut() {
+    if (!supabase) {
+      return
+    }
+
+    setAuthError('')
+    const { error: signOutError } = await supabase.auth.signOut()
+    if (signOutError) {
+      setAuthError('Could not sign out. Please try again.')
+    }
   }
 
   async function handleOpenScanDetails(scanId: string) {
@@ -726,7 +880,7 @@ function App() {
   }
 
   async function handleClearHistory() {
-    if (!window.confirm('Clear all saved scan history? This cannot be undone.')) {
+    if (!window.confirm('Clear your saved scan history? This cannot be undone.')) {
       return
     }
 
@@ -825,11 +979,14 @@ function App() {
     try {
       const formData = new FormData()
       formData.append('file', screenshotFile)
+      const requestUrl = backendUrl('/api/extract-text')
+      const authHeaders = await getAuthHeaders()
 
       let response: Response
       try {
-        response = await fetch(`${API_BASE_URL}/api/extract-text`, {
+        response = await fetch(requestUrl, {
           method: 'POST',
+          headers: authHeaders,
           body: formData,
         })
       } catch {
@@ -929,11 +1086,16 @@ function App() {
     setIsURLLoading(true)
 
     try {
+      const authHeaders = await getAuthHeaders()
+      const requestUrl = backendUrl('/api/analyze-url')
       let response: Response
       try {
-        response = await fetch(`${API_BASE_URL}/api/analyze-url`, {
+        response = await fetch(requestUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            ...authHeaders,
+          },
           body: JSON.stringify({ url: submittedURL }),
         })
       } catch {
@@ -1476,11 +1638,79 @@ function App() {
               <div>
                 <div className="eyebrow"><span className="eyebrow-dash" /> YOUR SCAN ACTIVITY</div>
                 <h2 id="scan-history-title">Scan history &amp; dashboard.</h2>
-                <p>Review saved scan results and activity from this ScamShield backend.</p>
+                <p>
+                  {session
+                    ? 'Your saved scan history is private to your account.'
+                    : 'Sign in to view your history. Anonymous scans are not saved.'}
+                </p>
               </div>
               <div aria-hidden="true" className="scanner-decoration"><ScanIcon /></div>
             </div>
 
+            <section aria-label="Scan history sign-in" className="history-panel auth-panel">
+              {authLoading && (
+                <p className="history-status" role="status">Checking your sign-in...</p>
+              )}
+              {!authLoading && !supabaseConfigured && (
+                <div className="history-error" role="alert">
+                  <p>Supabase sign-in is not configured. Scanning remains available, but history is disabled.</p>
+                </div>
+              )}
+              {!authLoading && supabaseConfigured && !session && (
+                <>
+                  <div className="history-panel-heading">
+                    <div>
+                      <span className="result-eyebrow">PRIVATE SCAN HISTORY</span>
+                      <h3>Sign in to view saved scans</h3>
+                    </div>
+                  </div>
+                  <p className="history-status">
+                    Enter your email to receive a secure sign-in link. You can scan without signing in, but anonymous scans are not saved.
+                  </p>
+                  <form className="auth-form" onSubmit={(event) => void handleEmailSignIn(event)}>
+                    <label htmlFor="history-auth-email">Email address</label>
+                    <input
+                      autoComplete="email"
+                      id="history-auth-email"
+                      onChange={(event) => setAuthEmail(event.target.value)}
+                      required
+                      type="email"
+                      value={authEmail}
+                    />
+                    <button
+                      className="button button-primary button-small"
+                      disabled={authRequestLoading || !authEmail.trim()}
+                      type="submit"
+                    >
+                      {authRequestLoading ? 'Sending...' : 'Send sign-in link'}
+                    </button>
+                  </form>
+                  {authMessage && <p className="history-status" role="status">{authMessage}</p>}
+                </>
+              )}
+              {!authLoading && session && (
+                <div className="history-panel-heading">
+                  <p className="history-status">
+                    Signed in{session.user.email ? ` as ${session.user.email}` : ''}.
+                  </p>
+                  <button
+                    className="button button-outline button-small"
+                    onClick={() => void handleSignOut()}
+                    type="button"
+                  >
+                    Sign out
+                  </button>
+                </div>
+              )}
+              {authError && (
+                <div className="history-error" role="alert">
+                  <p>{authError}</p>
+                </div>
+              )}
+            </section>
+
+            {!authLoading && session && (
+              <>
             <section aria-labelledby="dashboard-summary-title" className="history-panel">
               <div className="history-panel-heading">
                 <div>
@@ -1802,6 +2032,8 @@ function App() {
                 Original messages, full URLs, extracted screenshot text, and image files are not included in saved history.
               </p>
             </section>
+              </>
+            )}
           </div>
         </section>
 

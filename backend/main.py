@@ -6,11 +6,12 @@ from io import BytesIO
 from typing import Literal
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 
+from auth import optional_user_id, require_user_id
 from ml.predict import predict_message
 from scan_history import (
     ScanType,
@@ -35,8 +36,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_credentials=True,
+    allow_origins=["https://neeraja824.github.io"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -295,11 +295,15 @@ def _analyze_message_text(message: str) -> AnalyzeMessageResponse:
 
 def _record_scan(
     *,
+    owner_id: str | None,
     scan_type: ScanType,
     result: AnalyzeMessageResponse | AnalyzeURLResponse,
     details: dict[str, int | str],
     risk_indicators: list[str] | None = None,
 ) -> None:
+    if owner_id is None:
+        return
+
     if isinstance(result, AnalyzeMessageResponse):
         predicted_class = result.predicted_label
         model_confidence = result.model_probability
@@ -309,6 +313,7 @@ def _record_scan(
 
     try:
         insert_scan(
+            owner_id=owner_id,
             scan_type=scan_type,
             risk_level=result.risk_level,
             predicted_class=predicted_class,
@@ -332,10 +337,14 @@ def _record_scan(
     response_model=AnalyzeMessageResponse,
     summary="Classify a message with the SMS spam model",
 )
-def analyze_message(request: AnalyzeMessageRequest) -> AnalyzeMessageResponse:
+def analyze_message(
+    request: AnalyzeMessageRequest,
+    owner_id: str | None = Depends(optional_user_id),
+) -> AnalyzeMessageResponse:
     """Classify SMS-like text; this does not verify that a message is safe."""
     result = _analyze_message_text(request.message)
     _record_scan(
+        owner_id=owner_id,
         scan_type="message",
         result=result,
         details={"character_count": len(request.message)},
@@ -348,10 +357,14 @@ def analyze_message(request: AnalyzeMessageRequest) -> AnalyzeMessageResponse:
     response_model=AnalyzeMessageResponse,
     summary="Analyze extracted screenshot text without retaining its contents",
 )
-def analyze_screenshot(request: AnalyzeScreenshotRequest) -> AnalyzeMessageResponse:
+def analyze_screenshot(
+    request: AnalyzeScreenshotRequest,
+    owner_id: str | None = Depends(optional_user_id),
+) -> AnalyzeMessageResponse:
     """Analyze client-extracted screenshot text; no image or text is retained."""
     result = _analyze_message_text(request.extracted_text)
     _record_scan(
+        owner_id=owner_id,
         scan_type="screenshot",
         result=result,
         details={"character_count": len(request.extracted_text)},
@@ -364,11 +377,15 @@ def analyze_screenshot(request: AnalyzeScreenshotRequest) -> AnalyzeMessageRespo
     response_model=AnalyzeURLResponse,
     summary="Review URL format and basic suspicious patterns without visiting it",
 )
-def analyze_submitted_url(request: AnalyzeURLRequest) -> AnalyzeURLResponse:
+def analyze_submitted_url(
+    request: AnalyzeURLRequest,
+    owner_id: str | None = Depends(optional_user_id),
+) -> AnalyzeURLResponse:
     """Review URL structure locally; this endpoint never opens or verifies the URL."""
     analysis: URLAnalysis = analyze_url(request.url)
     result = AnalyzeURLResponse(**analysis)
     _record_scan(
+        owner_id=owner_id,
         scan_type="url",
         result=result,
         details={
@@ -385,12 +402,18 @@ def retrieve_scan_history(
     limit: int = 50,
     offset: int = 0,
     scan_type: Literal["message", "url", "screenshot"] | None = None,
+    owner_id: str = Depends(require_user_id),
 ) -> dict[str, object]:
     if not 1 <= limit <= 100:
         raise HTTPException(status_code=422, detail="limit must be between 1 and 100.")
     if offset < 0:
         raise HTTPException(status_code=422, detail="offset must be zero or greater.")
-    result = list_scans(limit=limit, offset=offset, scan_type=scan_type)
+    result = list_scans(
+        owner_id=owner_id,
+        limit=limit,
+        offset=offset,
+        scan_type=scan_type,
+    )
     return {
         "total": result["total"],
         "limit": limit,
@@ -401,21 +424,26 @@ def retrieve_scan_history(
 
 
 @app.get("/api/scan-history/{scan_id}")
-def retrieve_scan(scan_id: str) -> dict[str, object]:
-    scan = get_scan(scan_id)
+def retrieve_scan(
+    scan_id: str,
+    owner_id: str = Depends(require_user_id),
+) -> dict[str, object]:
+    scan = get_scan(owner_id, scan_id)
     if scan is None:
         raise HTTPException(status_code=404, detail="Scan history record not found.")
     return scan
 
 
 @app.delete("/api/scan-history")
-def clear_scan_history() -> dict[str, int]:
-    return {"deleted_count": delete_all_scans()}
+def clear_scan_history(owner_id: str = Depends(require_user_id)) -> dict[str, int]:
+    return {"deleted_count": delete_all_scans(owner_id)}
 
 
 @app.get("/api/dashboard/summary")
-def retrieve_dashboard_summary() -> dict[str, object]:
-    return dashboard_summary()
+def retrieve_dashboard_summary(
+    owner_id: str = Depends(require_user_id),
+) -> dict[str, object]:
+    return dashboard_summary(owner_id=owner_id)
 
 
 @app.post(
