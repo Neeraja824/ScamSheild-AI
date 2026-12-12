@@ -1172,17 +1172,51 @@ function App() {
             className={`main-nav${menuOpen ? ' is-open' : ''}`}
           >
             <a href="#home" onClick={closeMenu}>Home</a>
+            <a
+              href={session ? '#dashboard' : '#scan-history'}
+              onClick={closeMenu}
+            >
+              Dashboard
+            </a>
             <a href="#message-scanner" onClick={closeMenu}>Message Scanner</a>
             <a href="#screenshot-scanner" onClick={closeMenu}>Screenshot Scanner</a>
             <a href="#url-scanner" onClick={closeMenu}>URL Scanner</a>
             <a href="#scan-history" onClick={closeMenu}>Scan History</a>
             <a href="#how-it-works" onClick={closeMenu}>How It Works</a>
             <a href="#about" onClick={closeMenu}>About</a>
+            <div aria-label="Account navigation" className="nav-account" role="group">
+              {authLoading ? (
+                <span className="nav-status" role="status">Checking account...</span>
+              ) : session ? (
+                <>
+                  <a href="#profile" onClick={closeMenu}>Profile</a>
+                  <button
+                    className="button button-small button-outline nav-logout"
+                    onClick={() => {
+                      closeMenu()
+                      void handleSignOut()
+                    }}
+                    type="button"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <a className="nav-sign-in" href="#scan-history" onClick={closeMenu}>
+                    Sign In
+                  </a>
+                  <a
+                    className="button button-small button-primary nav-sign-up"
+                    href="#scan-history"
+                    onClick={closeMenu}
+                  >
+                    Sign Up
+                  </a>
+                </>
+              )}
+            </div>
           </nav>
-
-          <a className="button button-small button-outline header-cta" href="#message-scanner">
-            Get Started <ArrowIcon />
-          </a>
         </div>
       </header>
 
@@ -1647,7 +1681,11 @@ function App() {
               <div aria-hidden="true" className="scanner-decoration"><ScanIcon /></div>
             </div>
 
-            <section aria-label="Scan history sign-in" className="history-panel auth-panel">
+            <section
+              aria-label="Scan history sign-in"
+              className="history-panel auth-panel"
+              id={session ? 'profile' : undefined}
+            >
               {authLoading && (
                 <p className="history-status" role="status">Checking your sign-in...</p>
               )}
@@ -1661,11 +1699,11 @@ function App() {
                   <div className="history-panel-heading">
                     <div>
                       <span className="result-eyebrow">PRIVATE SCAN HISTORY</span>
-                      <h3>Sign in to view saved scans</h3>
+                      <h3>Sign in or create an account</h3>
                     </div>
                   </div>
                   <p className="history-status">
-                    Enter your email to receive a secure sign-in link. You can scan without signing in, but anonymous scans are not saved.
+                    Enter your email to receive a secure link. New users can create an account through the same flow. Anonymous scans are not saved.
                   </p>
                   <form className="auth-form" onSubmit={(event) => void handleEmailSignIn(event)}>
                     <label htmlFor="history-auth-email">Email address</label>
@@ -1682,7 +1720,7 @@ function App() {
                       disabled={authRequestLoading || !authEmail.trim()}
                       type="submit"
                     >
-                      {authRequestLoading ? 'Sending...' : 'Send sign-in link'}
+                      {authRequestLoading ? 'Sending...' : 'Send secure link'}
                     </button>
                   </form>
                   {authMessage && <p className="history-status" role="status">{authMessage}</p>}
@@ -1711,7 +1749,11 @@ function App() {
 
             {!authLoading && session && (
               <>
-            <section aria-labelledby="dashboard-summary-title" className="history-panel">
+            <section
+              aria-labelledby="dashboard-summary-title"
+              className="history-panel"
+              id="dashboard"
+            >
               <div className="history-panel-heading">
                 <div>
                   <span className="result-eyebrow">OVERVIEW</span>
